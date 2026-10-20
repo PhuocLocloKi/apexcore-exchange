@@ -1,0 +1,99 @@
+/* [project]/marketing/src/styles/animations.css [app-client] (css) */
+.heading-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.heading-mask .line {
+  will-change: transform;
+  display: block;
+  transform: translateY(110%);
+}
+
+.reveal-up {
+  opacity: 0;
+  will-change: opacity, transform;
+  transform: translateY(40px);
+}
+
+.btn-sweep {
+  z-index: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sweep:before {
+  content: "";
+  background: var(--accent);
+  z-index: -1;
+  transition: transform .35s cubic-bezier(.33, 1, .68, 1);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  transform: translateX(-101%);
+}
+
+.btn-sweep:hover:before {
+  transform: translateX(0);
+}
+
+.accordion-icon {
+  transition: transform .35s cubic-bezier(.33, 1, .68, 1);
+}
+
+.accordion-open .accordion-icon {
+  transform: rotate(45deg);
+}
+
+@keyframes marquee-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+.marquee-track-left {
+  animation: 38s linear infinite marquee-left;
+}
+
+.marquee-track-right {
+  animation: 38s linear infinite marquee-right;
+}
+
+.marquee-track-left:hover, .marquee-track-right:hover {
+  animation-play-state: paused;
+}
+
+@keyframes scroll-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  50% {
+    opacity: .3;
+    transform: scaleY(.6);
+  }
+}
+
+.scroll-indicator-line {
+  transform-origin: top;
+  animation: 2s ease-in-out infinite scroll-pulse;
+}
+
+/*# sourceMappingURL=marketing_src_styles_animations_css_bad6b30c._.single.css.map*/

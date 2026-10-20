@@ -1,0 +1,88 @@
+/* ═══════════════════════════════════════════════════
+   Additional animation utilities
+   Used by GSAP-driven scroll animations
+   ═══════════════════════════════════════════════════ */
+
+/* ── Heading line reveal mask ──────────────────── */
+.heading-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.heading-mask .line {
+  display: block;
+  transform: translateY(110%);
+  will-change: transform;
+}
+
+/* ── Fade-up initial state (set by GSAP) ──────── */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(40px);
+  will-change: opacity, transform;
+}
+
+/* ── Gold sweep button hover ──────────────────── */
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.btn-sweep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateX(-101%);
+  transition: transform 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+  z-index: -1;
+}
+
+.btn-sweep:hover::before {
+  transform: translateX(0);
+}
+
+/* ── Accordion rotate icon ────────────────────── */
+.accordion-icon {
+  transition: transform 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.accordion-open .accordion-icon {
+  transform: rotate(45deg);
+}
+
+/* ── Marquee ──────────────────────────────────── */
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.marquee-track-left {
+  animation: marquee-left 38s linear infinite;
+}
+
+.marquee-track-right {
+  animation: marquee-right 38s linear infinite;
+}
+
+.marquee-track-left:hover,
+.marquee-track-right:hover {
+  animation-play-state: paused;
+}
+
+/* ── Scroll indicator pulse ───────────────────── */
+@keyframes scroll-pulse {
+  0%, 100% { opacity: 1; transform: scaleY(1); }
+  50% { opacity: 0.3; transform: scaleY(0.6); }
+}
+
+.scroll-indicator-line {
+  animation: scroll-pulse 2s ease-in-out infinite;
+  transform-origin: top;
+}
