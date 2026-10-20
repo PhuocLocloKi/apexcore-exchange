@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>APEXCORE PRO — Buồng Lái Giao Dịch</title>
+  <script>
+    window.location.href = "http://localhost:5173/trade.html" + window.location.search;
+  </script>
+  <style>
+    body {
+      background: #05070B;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      text-align: center;
+      padding: 40px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      background: #0A0E14;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    h2 { margin-top: 0; color: #FFFFFF; font-size: 20px; }
+    p { color: #A0AEC0; font-size: 14px; line-height: 1.6; }
+    a.btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 28px;
+      background: #F5B800;
+      color: #1A1300;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 999px;
+      transition: opacity 0.2s;
+    }
+    a.btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>⚡ Đang Kết Nối Buồng Lái Giao Dịch APEXCORE</h2>
+    <p>Hệ thống đang chuyển tiếp bạn tới Trạm Định Lượng Tự Hành ATS MATRIX trên cổng 5173.</p>
+    <a class="btn" href="http://localhost:5173/trade.html">Vào Buồng Lái Ngay</a>
+    <p style="margin-top: 20px; font-size: 12px; color: #6B7483;">
+      Lưu ý: Đảm bảo terminal đã chạy lệnh <code>npm run dev</code> ở thư mục gốc (Vite frontend).
+    </p>
+  </div>
+</body>
+</html>
