@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite frontend --open",
     "build": "vite build frontend",
-    "preview": "vite preview"
+    "preview": "vite preview frontend"
   },
   "repository": {
     "type": "git",

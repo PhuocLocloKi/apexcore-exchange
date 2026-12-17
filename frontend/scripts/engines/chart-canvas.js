@@ -88,12 +88,23 @@
       // Kiểm tra tham số URL (?symbol=ETHUSDT hoặc ?pair=ETH/USDT)
       const urlParams = new URLSearchParams(window.location.search);
       const urlSymbol = urlParams.get('symbol') || urlParams.get('pair');
+      const notice = document.getElementById('terminal-pair-notice');
+      const messages = [];
       if (urlSymbol) {
-        const normalized = urlSymbol.toUpperCase().replace('_', '/').replace('-', '/');
-        if (normalized.includes('BTC')) this.switchAsset('BTC/USDT');
-        else if (normalized.includes('ETH')) this.switchAsset('ETH/USDT');
-        else if (normalized.includes('SOL')) this.switchAsset('SOL/USDT');
-        else if (normalized.includes('BNB')) this.switchAsset('BNB/USDT');
+        const normalized = urlSymbol.trim().toUpperCase().replace(/[-_]/g, '/');
+        const pair = Object.keys(ASSET_CONFIG).find(symbol =>
+          [symbol, symbol.replace('/', ''), ASSET_CONFIG[symbol].unit].includes(normalized)
+        );
+        if (pair) {
+          this.switchAsset(pair);
+        } else {
+          messages.push(`Terminal chưa có biểu đồ cho ${normalized}. Đang hiển thị mô phỏng BTC/USDT.`);
+        }
+      }
+      if (urlParams.get('mode') === 'futures') messages.push('Chế độ Futures riêng chưa khả dụng trong Terminal.');
+      if (notice && messages.length) {
+        notice.textContent = messages.join(' ');
+        notice.hidden = false;
       }
 
       if (this.microCanvas) {
@@ -124,10 +135,15 @@
         });
       }
 
-      window.addEventListener('resize', () => {
+      const resize = () => {
         this.setupOffscreenGrid();
         this.renderMicroChart();
-      });
+      };
+      window.addEventListener('resize', resize);
+      if (this.microCanvas) {
+        this.resizeObserver = new ResizeObserver(resize);
+        this.resizeObserver.observe(this.microCanvas.parentElement);
+      }
     }
 
     /**
@@ -135,6 +151,8 @@
      */
     switchAsset(symbol) {
       if (!ASSET_CONFIG[symbol]) return;
+      const notice = document.getElementById('terminal-pair-notice');
+      if (notice) notice.hidden = true;
       this.activeSymbol = symbol;
       const conf = ASSET_CONFIG[symbol];
       this.currentPrice = conf.basePrice;
@@ -199,8 +217,12 @@
     setupOffscreenGrid() {
       if (!this.microCanvas) return;
       const parent = this.microCanvas.parentElement;
-      const w = this.microCanvas.width = (parent ? parent.clientWidth : 380) || 380;
-      const h = this.microCanvas.height = (parent ? parent.clientHeight : 124) || 124;
+      const w = parent.clientWidth;
+      const h = parent.clientHeight;
+      if (!w || !h) return;
+      if (this.offscreenGrid?.width === w && this.offscreenGrid.height === h) return;
+      this.microCanvas.width = w;
+      this.microCanvas.height = h;
 
       this.offscreenGrid = document.createElement('canvas');
       this.offscreenGrid.width = w;
@@ -348,21 +370,24 @@
      */
     renderMicroChart() {
       if (!this.microCtx || !this.microCanvas) return;
-      const parent = this.microCanvas.parentElement;
-      const w = this.microCanvas.width = (parent ? parent.clientWidth : 380) || 380;
-      const h = this.microCanvas.height = (parent ? parent.clientHeight : 124) || 124;
+      const w = this.microCanvas.width;
+      const h = this.microCanvas.height;
       const ctx = this.microCtx;
       const conf = ASSET_CONFIG[this.activeSymbol] || ASSET_CONFIG['BTC/USDT'];
 
+      ctx.save();
       ctx.clearRect(0, 0, w, h);
       if (this.offscreenGrid) {
         ctx.drawImage(this.offscreenGrid, 0, 0);
       }
 
-      if (!this.candles || this.candles.length === 0) return;
+      if (!this.candles || this.candles.length === 0) {
+        ctx.restore();
+        return;
+      }
 
       // 1. KHOẢNG KHÔNG CHO TRỤC GIÁ BÊN PHẢI (PRICE AXIS)
-      const axisWidth = 52;
+      const axisWidth = 66;
       const chartWidth = w - axisWidth;
       const paddingY = 6;
 
@@ -385,7 +410,7 @@
       // 3. THƯỚC ĐO GIÁ TRỤC Y BÊN PHẢI
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.font = 'bold 8px "JetBrains Mono", monospace';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
 
       const step = priceRange / 3.5;
       const priceLevels = [
@@ -416,7 +441,7 @@
       ctx.setLineDash([]);
 
       const candleCount = this.candles.length;
-      const candleW = Math.max(7, (chartWidth - 8) / candleCount);
+      const candleW = (chartWidth - 8) / candleCount;
 
       // 4. MÂY BIÊN ĐỘ GIÁ (PRICE CLOUD) MỜ TINH TẾ
       ctx.beginPath();
@@ -486,7 +511,7 @@
         const topY = Math.min(yO, yC);
         const calcBodyH = Math.abs(yC - yO);
         const bodyH = Math.max(calcBodyH, 7.5);
-        const bodyW = Math.max(6.0, candleW * 0.74);
+        const bodyW = candleW * 0.74;
 
         // Fill thân nến
         ctx.fillStyle = color;
@@ -520,13 +545,14 @@
       ctx.fillStyle = '#FFD700';
       ctx.shadowColor = '#FFD700';
       ctx.shadowBlur = 6;
-      ctx.font = 'bold 8.5px "JetBrains Mono", monospace';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const tagText = (this.activeSymbol === 'BTC/USDT') 
         ? `$${Math.round(this.currentPrice).toLocaleString('en-US')}` 
         : `$${this.currentPrice.toFixed(conf.precision)}`;
       ctx.fillText(tagText, chartWidth + 4, curY);
+      ctx.restore();
       ctx.restore();
 
       // Cập nhật giá trên nhãn header Card [02]
@@ -653,10 +679,10 @@
     startOscillographLoop() {
       const renderWave = () => {
         if (!this.oscCtx || !this.oscCanvas) return;
-        requestAnimationFrame(renderWave);
-
-        const w = this.oscCanvas.width = this.oscCanvas.parentElement.clientWidth || 300;
-        const h = this.oscCanvas.height = 60;
+        const w = this.oscCanvas.parentElement.clientWidth;
+        const h = this.oscCanvas.parentElement.clientHeight;
+        if (this.oscCanvas.width !== w) this.oscCanvas.width = w;
+        if (this.oscCanvas.height !== h) this.oscCanvas.height = h;
         const ctx = this.oscCtx;
 
         ctx.clearRect(0, 0, w, h);
@@ -679,7 +705,7 @@
         ctx.shadowBlur = 0;
       };
 
-      requestAnimationFrame(renderWave);
+      window.startVisibleAnimation([this.oscCanvas], renderWave);
     }
 
     /**

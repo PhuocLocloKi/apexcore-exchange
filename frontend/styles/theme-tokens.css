@@ -21,7 +21,7 @@
   --bg-hover: rgba(255, 255, 255, 0.04);
 
   /* 📐 BORDER & GRID TECHNICAL 1PX */
-  --border-grid: rgba(30, 41, 59, 0.45);       /* Khung viền vi mô 1px phong cách kỹ thuật */
+  --border-grid: #2a374b;
   --border-grid-bright: rgba(56, 189, 248, 0.35);
   --border-grid-gold: rgba(255, 215, 0, 0.35);
   --border-color: rgba(30, 41, 59, 0.55);
@@ -65,8 +65,8 @@
   --font-family-base: var(--font-sans);
 
   --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-secondary: #a8b7ca;
+  --text-muted: #98a9bf;
   --text-disabled: #475569;
 
   /* 📊 DEPTH & ORDERBOOK BARS */

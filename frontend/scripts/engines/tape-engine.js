@@ -45,7 +45,7 @@
 
       // Audio
       this.audioCtx = null;
-      this.soundEnabled = true;
+      this.soundEnabled = false;
 
       // Hotkey debounce
       this.lastHotkeyTime = 0;
@@ -461,40 +461,49 @@
 
       if (this.bottomTab === 'orders') {
         container.innerHTML = `
-          <div style="font-family:var(--font-code); font-size:11px;">
-            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.2fr 1fr; color:var(--text-muted); padding:4px 0; border-bottom:1px solid var(--border-grid);">
-              <span>MÃ</span><span>LOẠI</span><span>GIÁ ĐẶT</span><span>SỐ LƯỢNG</span><span>THỜI GIAN</span><span style="text-align:right;">THAO TÁC</span>
-            </div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.2fr 1fr; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03);">
-              <span style="color:var(--sovereign-gold); font-weight:700;">BTC/USDT</span><span style="color:var(--neon-emerald);">LIMIT BUY</span><span>$86,850.00</span><span>0.4500 BTC</span><span>15:15:20</span><span style="text-align:right; color:var(--laser-ruby); cursor:pointer;" onclick="alert('Đã hủy lệnh chờ #8104')">HỦY</span>
-            </div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.2fr 1fr; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03);">
-              <span style="color:var(--sovereign-gold); font-weight:700;">ETH/USDT</span><span style="color:var(--laser-ruby);">STOP SELL</span><span>$2,990.00</span><span>2.8000 ETH</span><span>15:14:48</span><span style="text-align:right; color:var(--laser-ruby); cursor:pointer;" onclick="alert('Đã hủy lệnh chờ #8105')">HỦY</span>
-            </div>
-          </div>
+          <table class="management-table" aria-label="Lệnh chờ mô phỏng">
+            <thead><tr>
+              <th scope="col">MÃ</th><th scope="col" class="order-type">LOẠI</th><th scope="col">GIÁ ĐẶT</th>
+              <th scope="col">SỐ LƯỢNG</th><th scope="col">THỜI GIAN</th><th scope="col">THAO TÁC</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td>BTC/USDT</td><td class="order-type stat-emerald">LIMIT BUY</td>
+                <td>$86,850.00</td><td>0.4500 BTC</td><td>15:15:20</td>
+                <td><button type="button" class="hud-pill-btn cancel-order" disabled title="Dòng dữ liệu mẫu">HỦY</button></td>
+              </tr>
+              <tr>
+                <td>ETH/USDT</td><td class="order-type stat-ruby">STOP SELL</td>
+                <td>$2,990.00</td><td>2.8000 ETH</td><td>15:14:48</td>
+                <td><button type="button" class="hud-pill-btn cancel-order" disabled title="Dòng dữ liệu mẫu">HỦY</button></td>
+              </tr>
+            </tbody>
+          </table>
         `;
       } else if (this.bottomTab === 'positions') {
         container.innerHTML = `
-          <div style="font-family:var(--font-code); font-size:11px;">
-            <div style="display:grid; grid-template-columns: 1fr 1.5fr 1fr 1fr 1.2fr; color:var(--text-muted); padding:4px 0; border-bottom:1px solid var(--border-grid);">
-              <span>VỊ THẾ</span><span>GIÁ VÀO</span><span>GIÁ THỊ TRƯỜNG</span><span>ROE %</span><span style="text-align:right;">PNL CHƯA CHỐT</span>
-            </div>
-            <div style="display:grid; grid-template-columns: 1fr 1.5fr 1fr 1fr 1.2fr; padding:6px 0;">
-              <span style="color:var(--neon-emerald); font-weight:700;">LONG BTC 20X</span><span>$85,420.00</span><span>$86,887.00</span><span style="color:var(--neon-emerald); font-weight:700;">+34.34%</span><span style="text-align:right; color:var(--neon-emerald); font-weight:800;">+$2,934.00</span>
-            </div>
-          </div>
+          <table class="management-table" aria-label="Vị thế mô phỏng">
+            <thead><tr>
+              <th scope="col">VỊ THẾ</th><th scope="col">GIÁ VÀO</th><th scope="col">GIÁ THỊ TRƯỜNG</th>
+              <th scope="col">ROE %</th><th scope="col">PNL CHƯA CHỐT</th>
+            </tr></thead>
+            <tbody><tr>
+              <td class="stat-emerald">LONG BTC 20X</td><td>$85,420.00</td><td>$86,887.00</td>
+              <td class="stat-emerald">+34.34%</td><td class="stat-emerald">+$2,934.00</td>
+            </tr></tbody>
+          </table>
         `;
       } else if (this.bottomTab === 'history') {
         container.innerHTML = `
           <div style="font-family:var(--font-code); font-size:11px; color:var(--text-secondary);">
-            <div>Lịch sử khớp lệnh 100% minh bạch chuẩn On-chain FIFO. Tổng 2,765 giao dịch đã thanh quyết toán an toàn qua bảo chứng SAFU của Founder Nguyễn Phước Lộc.</div>
+            <div>Lịch sử mẫu. Xem Execution Tape để theo dõi các bản ghi giao dịch mô phỏng.</div>
           </div>
         `;
       } else if (this.bottomTab === 'wallet') {
         container.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-code); font-size:12px;">
+          <div class="management-wallet" style="font-family:var(--font-code); font-size:12px;">
             <div>Số dư ví khả dụng: <strong style="color:var(--neon-emerald); font-size:15px;">25,480.50 USDT</strong> · <strong style="color:var(--sovereign-gold);">0.8540 BTC</strong></div>
-            <button class="hud-pill-btn" onclick="alert('Nạp On-chain Crypto hoặc MB Bank VietQR: NGUYEN PHUOC LOC')">NẠP TIỀN NHANH</button>
+            <button type="button" class="hud-pill-btn" disabled title="Ví mô phỏng không nhận tiền">NẠP TIỀN</button>
           </div>
         `;
       }
@@ -546,12 +555,12 @@
       });
       this.playHapticSound('CLICK');
       const modeNames = {
-        'SPOT': 'GIAO NGAY (SPOT) — MUA BÁN THỰC THỜI',
+        'SPOT': 'GIAO NGAY (SPOT)',
         'MARGIN': 'ĐÒN BẨY (MARGIN 100X KÝ QUỸ)',
         'PREDICTION': 'QUYỀN CHỌN (PREDICTION/HEDGE)',
         'QUANT_BOT': 'AI QUANT BOT (ROBOT LƯỢNG TỬ)'
       };
-      this.showToast(`🎯 CHẾ ĐỘ GIAO DỊCH: ${modeNames[mode] || mode}`, 'GOLD');
+      this.showToast(`Mô phỏng · ${modeNames[mode] || mode}`, 'GOLD');
       if (window.ApexEventBus) {
         window.ApexEventBus.emit('TRADING_MODE_CHANGED', mode);
       }
@@ -561,7 +570,7 @@
      * ÂM THANH XÚC GIÁC (WEB AUDIO API)
      */
     playHapticSound(type = 'CLICK') {
-      if (!this.soundEnabled) return;
+      if (!this.soundEnabled || document.hidden) return;
       try {
         if (!this.audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -603,8 +612,17 @@
      * HFT HOTKEYS
      */
     bindHftHotkeys() {
+      const toggle = document.getElementById('demo-hotkeys');
+      if (!toggle) return;
+      toggle.addEventListener('click', () => {
+        const enabled = toggle.getAttribute('aria-pressed') !== 'true';
+        toggle.setAttribute('aria-pressed', String(enabled));
+        toggle.classList.toggle('active', enabled);
+        toggle.textContent = enabled ? 'Tắt phím tắt mô phỏng' : 'Bật phím tắt mô phỏng';
+      });
       window.addEventListener('keydown', (e) => {
-        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (toggle.getAttribute('aria-pressed') !== 'true' || document.hidden || e.defaultPrevented || e.repeat || e.ctrlKey || e.altKey || e.metaKey ||
+          e.target.closest?.('input, textarea, select, button, a, [contenteditable], [tabindex], [role="dialog"]')) return;
 
         const now = performance.now();
         if (now - this.lastHotkeyTime < 80) return;
@@ -617,12 +635,6 @@
         } else if (key === 's' || key === 'S') {
           e.preventDefault();
           this.executeHftAction('SELL');
-        } else if (e.code === 'Space') {
-          e.preventDefault();
-          this.executeHftAction('CANCEL_ALL');
-        } else if (key === 'Escape') {
-          e.preventDefault();
-          this.executeHftAction('PANIC_CLOSE');
         }
       });
     }
@@ -631,21 +643,13 @@
       if (action === 'BUY') {
         const size = (0.5 + Math.random() * 0.8).toFixed(4);
         this.pushTrade('BUY', this.currentPrice, size, true);
-        this.playHapticSound('CLICK');
         this.triggerFlash('BUY');
-        this.showToast(`⚡ HFT MARKET BUY: 100% Vốn @ $${this.currentPrice.toLocaleString()} (<0.42µs)`, 'BUY');
+        this.showToast('Mô phỏng · Đã thêm bản ghi mua mẫu vào Execution Tape.', 'BUY');
       } else if (action === 'SELL') {
         const size = (0.5 + Math.random() * 0.8).toFixed(4);
         this.pushTrade('SELL', this.currentPrice, size, true);
-        this.playHapticSound('CLICK');
         this.triggerFlash('SELL');
-        this.showToast(`🩸 HFT MARKET SELL: 100% Vốn @ $${this.currentPrice.toLocaleString()} (<0.42µs)`, 'SELL');
-      } else if (action === 'CANCEL_ALL') {
-        this.playHapticSound('CLICK');
-        this.showToast(`🛡️ ĐÃ HỦY TOÀN BỘ LỆNH CHỜ TRONG 0.001s`, 'GOLD');
-      } else if (action === 'PANIC_CLOSE') {
-        this.playHapticSound('CHIME');
-        this.showToast(`🚨 THOÁT KHẨN CẤP MỌI VỊ THẾ BẢO TOÀN VỐN AN TOÀN 100%`, 'GOLD');
+        this.showToast('Mô phỏng · Đã thêm bản ghi bán mẫu vào Execution Tape.', 'SELL');
       }
     }
 
@@ -661,6 +665,7 @@
         toast = document.createElement('div');
         toast.id = 'quantum-terminal-toast';
         toast.className = 'quantum-toast';
+        toast.setAttribute('role', 'status');
         document.body.appendChild(toast);
       }
 

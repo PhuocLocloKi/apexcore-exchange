@@ -1284,7 +1284,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 30px 30px 90px;
+  padding: 24px 24px 100px;
   box-sizing: border-box;
   perspective: 1200px;
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), inset 0 0 80px rgba(0, 240, 255, 0.08);
@@ -1461,7 +1461,8 @@
   position: relative;
   flex: 1;
   max-width: 480px;
-  height: 620px;
+  height: 570px;
+  min-width: 0;
   cursor: pointer;
   z-index: 15;
   display: flex;
@@ -1472,18 +1473,25 @@
 
 #coreReactorCanvas {
   width: 100%;
-  height: 100%;
+  min-height: 0;
+  flex: 1;
   display: block;
 }
 
+#coreReactorCanvas[hidden] { display: none; }
+
 .core-hologram-overlay {
-  position: absolute;
-  top: 18px;
-  left: 0;
   width: 100%;
   text-align: center;
   pointer-events: none;
   z-index: 25;
+}
+
+.reactor-fallback {
+  margin: auto 12px;
+  max-width: 30ch;
+  color: #b0bfd3;
+  text-align: center;
 }
 
 .tele-badge {
@@ -1600,12 +1608,35 @@
   .quantum-station-viewport {
     flex-direction: column;
     height: auto;
-    padding-bottom: 120px;
+    gap: 18px;
+    padding: clamp(12px, 3vw, 24px);
   }
   .station-wing {
     width: 100%;
+    min-width: 0;
+    height: auto;
+    gap: 16px;
     transform: none !important;
   }
+  .station-center-core { width: 100%; flex: none; height: clamp(340px, 80vw, 570px); }
+  .station-pedestal-nav { position: relative; inset: auto; transform: none; width: 100%; }
+  .pedestal-buttons { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .wing-footer { flex-wrap: wrap; }
+  .mobile-pro-slab { padding: clamp(16px, 4vw, 36px); gap: 20px; }
+}
+
+@media (max-width: 540px) {
+  .hero-top-intro > * { min-width: 0; max-width: 100%; }
+  .hero-reg-capsule { max-width: 100%; flex-wrap: wrap; height: auto; }
+  .hero-reg-capsule .reg-input { min-width: 0; }
+  .mobile-pro-slab > * { min-width: 0; }
+  .qr-trigger-box { max-width: 100%; }
+  .mp-tickers { flex-wrap: wrap; gap: 6px 10px; }
+  .station-wing { padding: 16px 12px; }
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  #cursor-dot, #cursor-trail { display: none; }
 }
 
 /* ==========================================================================

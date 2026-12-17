@@ -6,10 +6,7 @@
 
 export const Config = {
   API_BASE: window.location.origin.includes('http') ? window.location.origin : 'http://127.0.0.1:5000',
-  GOOGLE_CLIENT_ID: '987654321000-apexcoreapps.apps.googleusercontent.com',
-  DEFAULT_SYMBOL: 'BNB_USDT',
-  FOUNDER_EMAIL: 'nguyenphuocloc010306@gmail.com',
-  FOUNDER_NAME: 'NGUYỄN PHƯỚC LỘC'
+  DEFAULT_SYMBOL: 'BNB_USDT'
 };
 
 export const SYMBOLS = [

@@ -1,127 +1,45 @@
-/* ========================================================
-   APEXCORE PRO — WALLET PAGE (js/pages/wallet.js)
-   MASTER v3.0 — Quản Lý Ví, Nạp VietQR 3s, Rút Tiền & Chuyển P2P
-   Founder: NGUYỄN PHƯỚC LỘC (nguyenphuocloc010306@gmail.com)
-   ======================================================== */
-
-import { getLogo } from '../config.js';
-import { Auth } from '../auth.js';
+import { demoPortfolio } from '../demo-portfolio.js';
+import { copy, demo, icon, money, title } from '../noir-ui.js';
 
 export class WalletPage {
-  constructor(router) {
-    this.router = router;
-    this.isHidden = false;
-  }
-
   mount(container) {
-    container.innerHTML = this.renderHTML();
-    this.initEvents();
-  }
-
-  unmount() {}
-
-  renderHTML() {
-    const isFounder = Auth.isFounder();
-    const balance = isFounder ? 12458.32 : (Auth.user?.balance_usdt || 1000.00);
-
-    const assets = [
-      { symbol: 'USDT', name: 'Tether USD', avbl: balance, price: 1.0 },
-      { symbol: 'BNB', name: 'Binance Coin', avbl: isFounder ? 18.50 : 0.50, price: 780.35 },
-      { symbol: 'BTC', name: 'Bitcoin', avbl: isFounder ? 0.045 : 0.005, price: 68432.12 },
-      { symbol: 'ETH', name: 'Ethereum', avbl: isFounder ? 0.35 : 0.02, price: 3248.75 },
-      { symbol: 'FPT', name: 'FPT Corp', avbl: isFounder ? 500 : 50, price: 5.30 },
-      { symbol: 'VFS', name: 'VinFast Auto', avbl: isFounder ? 800 : 100, price: 4.85 }
-    ];
-
-    return `
-      <div class="wallet-container">
-        <!-- Balance Hero -->
-        <div class="card-panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-          <div>
-            <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-sub);">
-              <span>Tổng Số Dư Ước Tính</span>
-              <button id="btn-toggle-eye" style="background:none; border:none; cursor:pointer;">👁️</button>
-            </div>
-            <div class="num-tabular font-bold" id="wallet-main-bal" style="font-size:32px; line-height:1.2; margin:4px 0;">
-              $${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-            </div>
-            <div class="text-sub" style="font-size:12px;">≈ ${(balance * 25400).toLocaleString('vi-VN')} VNĐ</div>
-          </div>
-
-          <div style="display:flex; gap:8px;">
-            <button class="btn-primary" style="padding:10px 18px; font-size:13px;" id="btn-wallet-vietqr">
-              ⚡ Nạp VietQR 3s
-            </button>
-            <button class="btn-ghost" style="padding:10px 18px; font-size:13px;" id="btn-wallet-withdraw">
-              Rút Tiền
-            </button>
-            <button class="btn-ghost" style="padding:10px 18px; font-size:13px;" id="btn-wallet-transfer">
-              Chuyển P2P
-            </button>
-          </div>
-        </div>
-
-        <!-- Asset Breakdown -->
-        <div class="card-panel" style="padding:0; overflow:hidden;">
-          <div style="padding:12px 16px; border-bottom:1px solid var(--border);">
-            <strong style="font-size:14px;">Danh Mục Tài Sản Trong Ví</strong>
-            <span class="text-muted" style="font-size:11px; margin-left:8px;">Sổ cái kép tự chủ trên máy chủ Go</span>
-          </div>
-
-          <table class="pro-data-table">
-            <thead>
-              <tr>
-                <th>Tài Sản</th>
-                <th>Tên Đầy Đủ</th>
-                <th class="text-right">Khả Dụng</th>
-                <th class="text-right">Đóng Băng</th>
-                <th class="text-right">Giá Trị (USDT)</th>
-                <th class="text-center">Thao Tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${assets.map(a => `
-                <tr>
-                  <td>
-                    <div class="table-asset-badge">
-                      <span class="asset-vector-logo">${getLogo(a.symbol)}</span>
-                      <strong>${a.symbol}</strong>
-                    </div>
-                  </td>
-                  <td class="text-sub">${a.name}</td>
-                  <td class="text-right num-tabular font-bold">${a.avbl.toLocaleString('en-US', { minimumFractionDigits: a.symbol === 'USDT' || a.symbol === 'FPT' || a.symbol === 'VFS' ? 2 : 4 })}</td>
-                  <td class="text-right num-tabular text-muted">0.00</td>
-                  <td class="text-right num-tabular font-bold">$${(a.avbl * a.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-                  <td class="text-center">
-                    <button class="btn-trade-sm" onclick="window.ApexRouter.navigate('/trade/${a.symbol === 'USDT' ? 'BNB_USDT' : a.symbol + '_USDT'}')">Giao Dịch</button>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
+    title('Ví danh mục', 'Portfolio wallet');
+    const usd = price => money({ quote: 'USDT', precision: 2 }, price);
+    const { allocations, total } = demoPortfolio();
+    container.innerHTML = `<section class="page wrap wallet-container">
+      <header class="page-header">${demo()}<h1>${copy('Ví danh mục', 'Portfolio wallet')}</h1>
+      <p>${copy('Danh mục mẫu tính theo giá mô phỏng. Số liệu chỉ phục vụ minh họa.', 'A sample portfolio valued using demo prices for illustration.')}</p></header>
+      <div class="wallet-grid">
+        <article class="surface balance"><span class="muted">${copy('Tổng giá trị mô phỏng', 'Simulated portfolio value')}</span>
+          <strong data-balance>${usd(total)}</strong>
+          <button type="button" class="button outline" data-hide aria-pressed="false">${icon('eye', 18)} <span>${copy('Ẩn số dư', 'Hide balances')}</span></button>
+          <div class="actions"><button class="button outline" disabled>${copy('Nạp', 'Deposit')}</button><button class="button outline" disabled>${copy('Rút', 'Withdraw')}</button><button class="button outline" disabled>${copy('Chuyển', 'Transfer')}</button></div>
+          <p>${copy('Các thao tác chuyển tiền chưa khả dụng trong môi trường mô phỏng.', 'Money transfers are unavailable in the demo environment.')}</p>
+        </article>
+        <article class="surface allocation"><h3>${copy('Phân bổ tài sản', 'Asset allocation')}</h3><dl>
+          ${allocations.map(holding => { const percent = (100 * holding.value / total).toFixed(1); return `<div><dt>${holding.symbol}</dt>
+          <dd><meter min="0" max="100" value="${percent}" aria-label="${holding.symbol}"></meter></dd>
+          <dd data-balance>${percent}%</dd></div>`; }).join('')}
+        </dl></article>
       </div>
-    `;
-  }
-
-  initEvents() {
-    const eyeBtn = document.getElementById('btn-toggle-eye');
-    const balEl = document.getElementById('wallet-main-bal');
-    eyeBtn?.addEventListener('click', () => {
-      this.isHidden = !this.isHidden;
-      if (balEl) balEl.textContent = this.isHidden ? '••••••••' : `$${(Auth.isFounder() ? 12458.32 : 1000).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-    });
-
-    document.getElementById('btn-wallet-vietqr')?.addEventListener('click', () => {
-      window.ApexApp.openVietQR();
-    });
-
-    document.getElementById('btn-wallet-withdraw')?.addEventListener('click', () => {
-      window.ApexApp.showToast('Yêu cầu rút tiền được bảo vệ an toàn với OTP 2FA.', 'info');
-    });
-
-    document.getElementById('btn-wallet-transfer')?.addEventListener('click', () => {
-      window.ApexApp.showToast('Chuyển quỹ nội bộ 0s giữa Spot và Futures thành công!', 'success');
+      <div class="surface"><div class="surface-heading"><strong>${copy('Tài sản mẫu', 'Sample assets')}</strong>${demo()}</div>
+        <div class="table-scroll" role="region" aria-label="${copy('Tài sản mẫu', 'Sample assets')}" tabindex="0">
+          <table><thead><tr><th>${copy('Tài sản', 'Asset')}</th><th>${copy('Số lượng', 'Quantity')}</th><th>${copy('Giá tham chiếu', 'Reference price')}</th><th>${copy('Giá trị', 'Value')}</th></tr></thead><tbody>
+          ${allocations.map(holding => `<tr><td><b>${holding.symbol}</b></td><td data-balance>${holding.quantity}</td><td>${usd(holding.price)}</td><td data-balance>${usd(holding.value)}</td></tr>`).join('')}
+          </tbody></table>
+        </div>
+        <p class="table-note">${copy('Lịch sử giao dịch trống trong danh mục mẫu này.', 'This sample portfolio has no transaction history.')}</p>
+      </div>
+    </section>`;
+    const toggle = container.querySelector('[data-hide]');
+    const balances = [...container.querySelectorAll('[data-balance]')].map(node => [node, node.textContent]);
+    toggle.addEventListener('click', () => {
+      const hidden = toggle.getAttribute('aria-pressed') === 'false';
+      toggle.setAttribute('aria-pressed', String(hidden));
+      toggle.querySelector('span').textContent = hidden ? copy('Hiện số dư', 'Show balances') : copy('Ẩn số dư', 'Hide balances');
+      for (const [node, text] of balances) node.textContent = hidden ? '••••' : text;
+      container.querySelectorAll('meter').forEach(meter => meter.hidden = hidden);
     });
   }
 }
+

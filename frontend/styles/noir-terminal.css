@@ -1,0 +1,36 @@
+/* The public palette maps to terminal chrome only. Analytics keep their own color scales. */
+:root {
+  --bg-void: #0c0b12;
+  --bg-card: #15121e;
+  --bg-card-sub: #1b1627;
+  --bg-input: #1e172c;
+  --bg-input-focus: #2a2040;
+  --card-glass: #15121ef0;
+  --card-glass-bright: #1b1627;
+  --border-grid: #352c46;
+  --border-grid-bright: #5c487d;
+  --text-primary: #f5f2fa;
+  --text-secondary: #c3b7d3;
+  --text-muted: #aa9fbc;
+  --apex-accent: #ab8bff;
+  --apex-accent-ink: #d3c2ff;
+  --apex-control: #1b1627;
+  --apex-control-hover: #2a2040;
+  --apex-control-border: #453658;
+  --apex-control-text: #eee6fa;
+}
+
+.quantum-top-hud, .footer-telemetry-ticker { background: #15121e; border-color: var(--border-grid); }
+.quantum-top-hud .system-name { color: var(--text-primary); }
+.quantum-top-hud .apex-gold-coin { animation: none !important; border-radius: 0 !important; }
+.quantum-top-hud .sovereign-profile-card { background: var(--apex-control); border-color: var(--apex-control-border); }
+.quantum-top-hud .sovereign-profile-card:hover { border-color: var(--apex-accent); box-shadow: none; }
+.quantum-top-hud .sovereign-name, .quantum-top-hud .sovereign-godmode { color: var(--apex-accent-ink); }
+.quantum-top-hud .nav-home-capsule, .quantum-top-hud .hud-audio-eq-btn { color: var(--apex-accent-ink); border-color: var(--apex-control-border); box-shadow: none; }
+.hud-audio-eq-btn[aria-pressed="false"] .eq-bar { animation-play-state: paused; }
+.compact-top-card, .card-execution-tape-pro, .card-capital-sankey { background-color: var(--card-glass); border-color: var(--border-grid); }
+.card-execution-tape-pro .quantum-card-title, .card-capital-sankey .quantum-card-title { color: var(--text-primary); }
+.bottom-management-section .cancel-order:disabled, .cockpit-actions-group .hud-pill-btn:disabled { color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .quantum-top-hud .eq-bar, .quantum-top-hud .sovereign-fire-halo { animation: none; }
+}

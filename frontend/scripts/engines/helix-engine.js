@@ -20,7 +20,6 @@
     constructor() {
       this.canvas = null;
       this.ctx = null;
-      this.animId = null;
       this.phase = 0.0;
       this.surge = 0.0;
       this.mode = 'GOD'; // 'GOD' | 'ECO'
@@ -115,15 +114,14 @@
     handleResize() {
       if (!this.canvas || !this.canvas.parentElement) return;
 
-      const rect = this.canvas.parentElement.getBoundingClientRect();
-      const w = Math.max(200, Math.floor(rect.width));
-      const h = Math.max(42, Math.floor(rect.height || 55));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = this.canvas.parentElement.clientWidth;
+      const h = this.canvas.parentElement.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (!w || !h) return;
+      if (this.layout.w === w && this.layout.h === h && this.layout.dpr === dpr) return;
 
       this.canvas.width = Math.floor(w * dpr);
       this.canvas.height = Math.floor(h * dpr);
-      this.canvas.style.width = `${w}px`;
-      this.canvas.style.height = `${h}px`;
 
       this.layout.w = w;
       this.layout.h = h;
@@ -133,16 +131,13 @@
     start() {
       if (this.isRunning) return;
       this.isRunning = true;
-      const loop = () => {
-        this.render();
-        this.animId = requestAnimationFrame(loop);
-      };
-      this.animId = requestAnimationFrame(loop);
+      this.stopAnimation = window.startVisibleAnimation([this.canvas], () => this.render());
     }
 
     stop() {
       this.isRunning = false;
-      if (this.animId) cancelAnimationFrame(this.animId);
+      this.stopAnimation?.();
+      this.stopAnimation = null;
     }
 
     render() {

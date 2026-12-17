@@ -34,7 +34,8 @@ class ApiClient {
         headers: {
           ...this.getHeaders(),
           ...options.headers
-        }
+        },
+        signal: options.signal ?? AbortSignal.timeout(8000)
       });
 
       const contentType = res.headers.get('content-type') || '';
@@ -48,7 +49,9 @@ class ApiClient {
 
       if (!res.ok) {
         const errMsg = data?.error?.message || data?.error || 'Lỗi xử lý yêu cầu từ máy chủ';
-        throw new Error(errMsg);
+        const error = new Error(errMsg);
+        error.status = res.status;
+        throw error;
       }
 
       return data;

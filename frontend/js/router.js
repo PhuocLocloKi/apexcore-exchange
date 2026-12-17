@@ -1,109 +1,88 @@
-/* ========================================================
-   APEXCORE PRO — HASH ROUTER (js/router.js)
-   MASTER v3.0 — Quản Lý Chuyển Trang & Giữ Trạng Thái F5
-   Founder: NGUYỄN PHƯỚC LỘC (nguyenphuocloc010306@gmail.com)
-   ======================================================== */
-
 import { HomePage } from './pages/home.js';
 import { MarketsPage } from './pages/markets.js';
-import { TradePage } from './pages/trade.js';
-import { FuturesPage } from './pages/futures.js';
-import { EarnPage } from './pages/earn.js';
 import { WalletPage } from './pages/wallet.js';
-import { SquarePage } from './pages/square.js';
+import { ProductPage } from './pages/products.js';
+import { Auth } from './auth.js';
+import { copy, title, tradeLink } from './noir-ui.js';
+import { syncAmbient } from './noir-audio.js';
+import { atlasMarkup, mountAtlas } from './market-atlas.js';
 
-class HashRouter {
-  constructor(containerId) {
-    this.container = document.getElementById(containerId);
-    this.currentView = null;
-    this.currentPath = '';
+function directory(container) {
+  title('Danh bạ thị trường', 'Market directory');
+  container.innerHTML = `<section class="page wrap">
+    <header class="page-header"><h1>Market Atlas</h1><p>${copy('Danh bạ nguồn tham khảo theo nhóm thị trường.', 'A reference directory grouped by market.')}</p></header>
+    ${atlasMarkup(true)}
+  </section>`;
+  mountAtlas(container.querySelector('[data-atlas]'));
+}
 
-    this.pages = {
-      home: new HomePage(this),
-      markets: new MarketsPage(this),
-      trade: new TradePage(this),
-      futures: new FuturesPage(this),
-      earn: new EarnPage(this),
-      wallet: new WalletPage(this),
-      square: new SquarePage(this)
-    };
+function profile(container) {
+  title('Hồ sơ', 'Profile');
+  const user = Auth.user;
+  container.innerHTML = `<section class="page wrap"><header class="page-header"><h1>${copy('Hồ sơ', 'Profile')}</h1></header>
+    <div class="surface detail-card">${user
+      ? `<h3 data-name></h3><p data-email></p><button id="profile-logout" class="button outline" type="button">${copy('Đăng xuất', 'Sign out')}</button>`
+      : `<h3>${copy('Chưa có phiên đăng nhập', 'No active session')}</h3><p>${copy('Đăng nhập để xem thông tin hồ sơ từ dịch vụ tài khoản.', 'Sign in to view profile information from the account service.')}</p>
+        <a class="button primary" href="login.html">${copy('Đăng nhập', 'Sign in')}</a>`}</div></section>`;
+  if (user) {
+    container.querySelector('[data-name]').textContent = user.full_name || user.name || user.email;
+    container.querySelector('[data-email]').textContent = user.email;
+    container.querySelector('#profile-logout').onclick = () => Auth.logout();
   }
+}
 
-  init() {
-    window.addEventListener('hashchange', () => this.handleRoute());
-    this.handleRoute();
-  }
+function missing(container) {
+  title('Không tìm thấy trang', 'Page not found');
+  container.innerHTML = `<section class="page wrap"><header class="page-header"><h1>${copy('Không tìm thấy trang', 'Page not found')}</h1>
+    <p>${copy('Đường dẫn này không có trong ApexCore.', 'This address is unavailable on ApexCore.')}</p></header>
+    <a class="button primary" href="#/home">${copy('Về trang chủ', 'Back to home')}</a></section>`;
+}
 
-  navigate(path) {
-    window.location.hash = path.startsWith('#') ? path : '#' + path;
-  }
+export function initRouter(container, onRoute) {
+  const pages = new Map([
+    ['home', new HomePage()], ['markets', new MarketsPage()], ['wallet', new WalletPage()],
+    ['profile', { mount: profile }], ['atlas', { mount: directory }],
+    ...['buy', 'futures', 'earn', 'square'].map(id => [id, new ProductPage(id)])
+  ]);
+  const positions = new Map();
+  let view;
+  let route;
+  let path;
+  history.scrollRestoration = 'manual';
 
-  handleRoute() {
-    let rawHash = window.location.hash.replace(/^#\/?/, '').trim();
-    if (!rawHash) {
-      rawHash = 'home';
-    }
-
-    const parts = rawHash.split('/').filter(Boolean);
-    const mainRoute = parts[0] || 'home';
-    const param = parts[1] || '';
-
-    // Unmount old view
-    if (this.currentView && this.currentView.unmount) {
-      try { this.currentView.unmount(); } catch (e) {}
-    }
-
-    let targetPage = this.pages.home;
-    let activeNav = 'home';
-
-    if (mainRoute === 'home' || mainRoute === '') {
-      targetPage = this.pages.home;
-      activeNav = 'home';
-      targetPage.mount(this.container);
-    } else if (mainRoute === 'markets') {
-      targetPage = this.pages.markets;
-      activeNav = 'markets';
-      targetPage.mount(this.container);
-    } else if (mainRoute === 'trade' || mainRoute === 'futures') {
-      const sym = (param || 'BTC_USDT').replace('_', '/');
-      window.location.href = `trade.html?symbol=${encodeURIComponent(sym)}`;
+  function render({ refresh = false } = {}) {
+    if (path) positions.set(path, window.scrollY);
+    const nextPath = location.hash || '#/home';
+    const [nextRoute, pair] = nextPath.replace(/^#\/?/, '').split('/');
+    if (nextRoute === 'trade' || (nextRoute === 'futures' && pair)) {
+      location.replace(tradeLink(pair || 'BTC_USDT', nextRoute === 'futures' ? 'futures' : 'spot'));
       return;
-    } else if (mainRoute === 'earn') {
-      targetPage = this.pages.earn;
-      activeNav = 'earn';
-      targetPage.mount(this.container);
-    } else if (mainRoute === 'wallet') {
-      targetPage = this.pages.wallet;
-      activeNav = 'wallet';
-      targetPage.mount(this.container);
-    } else if (mainRoute === 'square') {
-      targetPage = this.pages.square;
-      activeNav = 'square';
-      targetPage.mount(this.container);
-    } else {
-      targetPage = this.pages.home;
-      activeNav = 'home';
-      targetPage.mount(this.container);
+    }
+    const previousPath = path;
+    const previousRoute = route;
+    path = nextPath;
+    route = nextRoute || 'home';
+    if (refresh || previousRoute !== 'home' || route !== 'home') {
+      view?.unmount?.();
+      view = pages.get(route);
+      if (view) view.mount(container);
+      else missing(container);
     }
 
-    this.currentView = targetPage;
-    this.updateNavUI(activeNav);
+    syncAmbient(route === 'home');
+    onRoute(route);
+    if (!refresh && previousPath) container.focus({ preventScroll: true });
+    const anchor = route === 'home' && pair && document.getElementById(pair);
+    if (!refresh && pair === 'origin' && route === 'home') window.scrollTo(0, 0);
+    else if (positions.has(path)) window.scrollTo(0, positions.get(path));
+    else if (anchor && container.contains(anchor)) anchor.scrollIntoView();
+    else window.scrollTo(0, 0);
   }
-
-  updateNavUI(activeNav) {
-    document.querySelectorAll('.nav-item').forEach(item => {
-      if (item.getAttribute('data-tab') === activeNav) {
-        item.classList.add('active');
-      } else {
-        item.classList.remove('active');
-      }
-    });
-  }
+  window.addEventListener('hashchange', () => render());
+  Auth.onUserChange(() => {
+    if (route === 'profile') render({ refresh: true });
+  });
+  render();
+  return { refresh: () => render({ refresh: true }) };
 }
 
-export function initRouter(containerId) {
-  const router = new HashRouter(containerId);
-  window.ApexRouter = router;
-  router.init();
-  return router;
-}

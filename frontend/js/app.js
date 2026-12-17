@@ -1,375 +1,236 @@
-/* ========================================================
-   APEXCORE PRO — MASTER BOOTSTRAP (js/app.js)
-   MASTER v3.0 — Quản Trị Khởi Tạo Ứng Dụng Toàn Diện
-   Founder: NGUYỄN PHƯỚC LỘC (nguyenphuocloc010306@gmail.com)
-   ======================================================== */
-
 import { Auth } from './auth.js';
-import { I18n } from './i18n.js';
+import { brand, copy, icon, tradeLink } from './noir-ui.js';
 import { initRouter } from './router.js';
+import { applyPreferences } from './noir-preferences.js';
+import { playSound, setVolume, soundEnabled, toggleSound, volume } from './noir-audio.js';
 
-class ApexCoreApplication {
-  constructor() {
-    this.router = null;
-    this.init();
-  }
+applyPreferences();
+const header = document.getElementById('site-header');
+const footer = document.getElementById('site-footer');
+const view = document.getElementById('app-router-view');
+const offlineNote = document.getElementById('offline-note');
+let activeRoute;
+let router;
+let closeOutsideMenu = () => {};
+let moveNavLight = () => {};
 
-  init() {
-    this.initTheme();
-    this.initAuthUI();
-    this.initModals();
-    this.initLanguage();
+const routes = () => [
+  ['home', copy('Trang chủ', 'Home')], ['markets', copy('Thị trường', 'Markets')],
+  ['wallet', copy('Danh mục', 'Portfolio')]
+];
 
-    // Start Router
-    this.router = initRouter('app-router-view');
+const products = () => [
+  ['buy', copy('Mua Crypto', 'Buy crypto'), copy('Tài sản và khả năng mua', 'Assets and availability')],
+  ['futures', copy('Phái sinh', 'Futures'), copy('Mô phỏng phái sinh', 'Futures in simulation')],
+  ['earn', 'Earn', copy('Trạng thái sản phẩm lợi suất', 'Yield products and availability')],
+  ['square', 'Square', copy('Hướng dẫn sử dụng', 'Workspace guide')]
+];
 
-    // Restore session
-    Auth.checkSession();
-
-    // Admin God-Mode portal shortcut & price sync
-    this.initAdminPortalShortcut();
-    this.initPriceSyncChannel();
-  }
-
-  /* ----------------------------------------------------
-     1. THEME MANAGER (DARK / LIGHT MODE)
-     ---------------------------------------------------- */
-  initTheme() {
-    const toggleBtn = document.getElementById('btn-theme-toggle');
-    const sunIcon = toggleBtn?.querySelector('.theme-icon-sun');
-    const moonIcon = toggleBtn?.querySelector('.theme-icon-moon');
-
-    const saved = localStorage.getItem('apex_theme') || 'dark';
-    this.setTheme(saved, sunIcon, moonIcon);
-
-    toggleBtn?.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') || 'dark';
-      const next = current === 'dark' ? 'light' : 'dark';
-      this.setTheme(next, sunIcon, moonIcon);
-      localStorage.setItem('apex_theme', next);
-
-      // Re-render current chart if on trade page
-      if (this.router?.currentView?.renderCanvas) {
-        this.router.currentView.renderCanvas();
-      }
-    });
-  }
-
-  setTheme(theme, sunIcon, moonIcon) {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.body.setAttribute('data-theme', theme);
-    const knob = document.getElementById('themeKnob');
-    const btn = document.getElementById('themeSwitch3D');
-    if (knob) {
-      knob.style.transform = theme === 'light' ? 'translateX(-32px)' : 'translateX(0px)';
-    }
-    if (btn) {
-      btn.style.boxShadow = theme === 'light' 
-        ? 'inset 0 1px 4px rgba(0,0,0,0.2), 0 0 12px rgba(255,170,0,0.6)' 
-        : 'inset 0 2px 6px rgba(0,0,0,0.8), 0 2px 8px rgba(0,0,0,0.4)';
-    }
-    if (!sunIcon || !moonIcon) {
-      sunIcon = document.querySelector('.theme-icon-sun');
-      moonIcon = document.querySelector('.theme-icon-moon');
-    }
-    if (sunIcon && moonIcon) {
-      if (theme === 'light') {
-        sunIcon.style.display = 'none';
-        moonIcon.style.display = 'block';
-      } else {
-        sunIcon.style.display = 'block';
-        moonIcon.style.display = 'none';
-      }
-    }
-  }
-
-  /* ----------------------------------------------------
-     2. AUTH UI & HEADER CONTROLLER
-     ---------------------------------------------------- */
-  initAuthUI() {
-    const guestBox = document.getElementById('header-guest-actions');
-    const userChip = document.getElementById('header-user-chip');
-    const userNameEl = document.getElementById('user-chip-name');
-    const userRoleEl = document.getElementById('user-chip-role');
-    const userAvatarEl = document.getElementById('user-chip-avatar');
-    const logoutBtn = document.getElementById('btn-user-logout');
-
-    Auth.onUserChange((user) => {
-      if (user) {
-        if (guestBox) guestBox.style.display = 'none';
-        if (userChip) userChip.style.display = 'flex';
-
-        const isFounder = user.email === 'nguyenphuocloc010306@gmail.com' || user.role === 'ADMIN';
-        if (userNameEl) userNameEl.textContent = isFounder ? 'NGUYỄN PHƯỚC LỘC' : (user.full_name || user.email);
-        if (userRoleEl) userRoleEl.textContent = isFounder ? 'FOUNDER VIP' : 'PRO TRADER';
-
-        if (userAvatarEl) {
-          if (user.avatar) {
-            userAvatarEl.innerHTML = `<img src="${user.avatar}" alt="Avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-          } else {
-            const name = isFounder ? 'NGUYỄN PHƯỚC LỘC' : (user.full_name || user.name || user.email || 'US');
-            const parts = name.trim().split(' ');
-            userAvatarEl.textContent = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
-          }
-        }
-      } else {
-        if (guestBox) guestBox.style.display = 'flex';
-        if (userChip) userChip.style.display = 'none';
-      }
-    });
-
-    logoutBtn?.addEventListener('click', () => {
-      Auth.logout();
-      this.showToast('Đã đăng xuất tài khoản an toàn.', 'info');
-    });
-
-    document.getElementById('header-btn-login')?.addEventListener('click', () => this.openLogin());
-    document.getElementById('header-btn-register')?.addEventListener('click', () => this.openRegister());
-  }
-
-  /* ----------------------------------------------------
-     3. MODALS & POPUPS
-     ---------------------------------------------------- */
-  initModals() {
-    // Close buttons
-    document.getElementById('login-modal-close')?.addEventListener('click', () => this.closeAllModals());
-    document.getElementById('register-modal-close')?.addEventListener('click', () => this.closeAllModals());
-    document.getElementById('google-chooser-modal-close')?.addEventListener('click', () => this.closeAllModals());
-    document.getElementById('vietqr-modal-close')?.addEventListener('click', () => this.closeAllModals());
-
-    // Switch between login & register
-    document.getElementById('switch-to-register')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      this.openRegister();
-    });
-    document.getElementById('switch-to-login')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      this.openLogin();
-    });
-
-    // Form Login
-    document.getElementById('form-login')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('login-identity')?.value.trim();
-      const password = document.getElementById('login-password')?.value;
-
-      try {
-        const user = await Auth.loginWithEmail(email, password);
-        this.closeAllModals();
-        this.showToast(`🎉 Xin chào ${user.full_name || user.email}! Đăng nhập thành công.`, 'success');
-      } catch (err) {
-        this.showToast(err.message || 'Email hoặc mật khẩu chưa chính xác!', 'error');
-      }
-    });
-
-    // Form Register
-    document.getElementById('form-register')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fullName = document.getElementById('reg-fullname')?.value.trim();
-      const email = document.getElementById('reg-identity')?.value.trim();
-      const password = document.getElementById('reg-password')?.value;
-
-      try {
-        const user = await Auth.registerWithEmail(fullName, email, password);
-        this.closeAllModals();
-        this.showToast(`🎉 Chào mừng ${user.full_name}! Đăng ký tài khoản thành công.`, 'success');
-      } catch (err) {
-        this.showToast(err.message || 'Đăng ký không thành công!', 'error');
-      }
-    });
-
-    // Google Buttons in Forms
-    document.getElementById('btn-login-google')?.addEventListener('click', () => this.openGoogleChooser());
-    document.getElementById('btn-reg-google')?.addEventListener('click', () => this.openGoogleChooser());
-
-    // VietQR Confirm
-    document.getElementById('btn-vietqr-confirm')?.addEventListener('click', () => {
-      this.closeAllModals();
-      this.showToast('✅ Đã xác nhận chuyển tiền VietQR! Máy chủ MB Bank đang tự động cộng tiền sau 3 giây.', 'success');
-    });
-  }
-
-  openLogin() {
-    this.closeAllModals();
-    const modal = document.getElementById('login-modal-overlay');
-    if (modal) modal.style.display = 'flex';
-  }
-
-  openRegister() {
-    this.closeAllModals();
-    const modal = document.getElementById('register-modal-overlay');
-    if (modal) modal.style.display = 'flex';
-  }
-
-  openGoogleChooser() {
-    this.closeAllModals();
-    if (typeof window.loginWithGoogle === 'function') {
-      window.loginWithGoogle();
-    } else if (typeof window.loginWithGoogleOAuth === 'function') {
-      window.loginWithGoogleOAuth();
-    }
-  }
-
-  openAppleChooser() {
-    this.closeAllModals();
-    if (typeof window.loginWithApple === 'function') {
-      window.loginWithApple();
-    }
-  }
-
-  openVietQR() {
-    this.closeAllModals();
-    const modal = document.getElementById('vietqr-modal-overlay');
-    if (modal) modal.style.display = 'flex';
-  }
-
-  closeAllModals() {
-    ['login-modal-overlay', 'register-modal-overlay', 'vietqr-modal-overlay', 'settings-modal'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
-    const drawer = document.getElementById('profile-drawer-overlay');
-    if (drawer) drawer.style.display = 'none';
-  }
-
-  toggleProfileDrawer() {
-    const drawer = document.getElementById('profile-drawer-overlay');
-    if (drawer) {
-      drawer.style.display = drawer.style.display === 'flex' ? 'none' : 'flex';
-    }
-  }
-
-  openSettingsModal() {
-    this.closeAllModals();
-    const modal = document.getElementById('settings-modal');
-    if (modal) modal.style.display = 'flex';
-  }
-
-  closeSettingsModal() {
-    const modal = document.getElementById('settings-modal');
-    if (modal) modal.style.display = 'none';
-  }
-
-  setCandlePalette(mode) {
-    document.querySelectorAll('.btn-palette-choice').forEach(b => b.classList.remove('active'));
-    const btn = document.getElementById('pal-' + mode);
-    if (btn) btn.classList.add('active');
-    localStorage.setItem('apex_candle_palette', mode);
-    if (this.router?.currentView?.renderCanvas) {
-      this.router.currentView.renderCanvas();
-    }
-  }
-
-  saveSettings() {
-    const cur = document.getElementById('setting-currency')?.value || 'USDT';
-    const tz = document.getElementById('setting-timezone')?.value || 'UTC+7';
-    const sound = document.getElementById('setting-sound')?.checked ?? true;
-    localStorage.setItem('apex_base_currency', cur);
-    localStorage.setItem('apex_timezone', tz);
-    localStorage.setItem('apex_sound_enabled', sound ? 'true' : 'false');
-    this.closeSettingsModal();
-    this.showToast('✅ Đã lưu cài đặt hệ thống thành công!', 'success');
-  }
-
-  logoutUser() {
-    Auth.logout();
-    this.closeAllModals();
-    this.showToast('Đã đăng xuất tài khoản an toàn.', 'info');
-  }
-
-  /* ----------------------------------------------------
-     4. LANGUAGE
-     ---------------------------------------------------- */
-  initLanguage() {
-    I18n.translateDOM();
-    const btn = document.getElementById('btn-lang-switch');
-    btn?.addEventListener('click', () => {
-      const lang = I18n.toggle();
-      const span = btn.querySelector('span');
-      if (span) span.textContent = lang;
-      this.showToast(`🌐 Đã chuyển ngôn ngữ: ${lang === 'VI' ? 'Tiếng Việt' : 'English (US)'}`, 'info');
-    });
-  }
-
-  /* ----------------------------------------------------
-     5. TOAST NOTIFICATION
-     ---------------------------------------------------- */
-  showToast(msg, type = 'info') {
-    let container = document.getElementById('apex-toast-container');
-    if (!container) {
-      container = document.createElement('div');
-      container.id = 'apex-toast-container';
-      container.style.cssText = 'position: fixed; bottom: 38px; right: 20px; z-index: 999999; display: flex; flex-direction: column; gap: 8px; pointer-events: none;';
-      document.body.appendChild(container);
-    }
-
-    const toast = document.createElement('div');
-    const borderCol = type === 'success' ? 'var(--up)' : (type === 'error' ? 'var(--down)' : 'var(--accent)');
-    toast.style.cssText = `
-      background: var(--panel);
-      border: 1px solid ${borderCol};
-      color: var(--text);
-      padding: 8px 16px;
-      border-radius: 6px;
-      box-shadow: var(--shadow-md);
-      font-size: 12px;
-      font-weight: 600;
-      pointer-events: auto;
-      transition: all 0.2s ease;
-      animation: pageFadeIn 0.15s ease-out;
-    `;
-    toast.textContent = msg;
-    container.appendChild(toast);
-
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(8px)';
-      setTimeout(() => toast.remove(), 200);
-    }, 3000);
-  }
-
-  /* ----------------------------------------------------
-     6. ADMIN PORTAL SHORTCUT & REAL-TIME SYNC
-     ---------------------------------------------------- */
-  initAdminPortalShortcut() {
-    window.addEventListener('keydown', (e) => {
-      const is0 = e.code === 'Numpad0' || e.key === '0' || e.code === 'Digit0';
-      if ((e.ctrlKey && e.shiftKey && is0) || (e.ctrlKey && e.code === 'Numpad0')) {
-        e.preventDefault();
-        window.open('/apex-master-admin.html', '_blank');
-      }
-    });
-  }
-
-  initPriceSyncChannel() {
-    if ('BroadcastChannel' in window) {
-      this.marketChannel = new BroadcastChannel('apex_market_channel');
-      this.marketChannel.onmessage = (e) => {
-        if (e.data && this.router?.currentView?.onAdminPriceUpdate) {
-          this.router.currentView.onAdminPriceUpdate(e.data);
-        }
-      };
-    }
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'apex_god_signal' && e.newValue) {
-        try {
-          const payload = JSON.parse(e.newValue);
-          if (this.router?.currentView?.onAdminPriceUpdate) {
-            this.router.currentView.onAdminPriceUpdate(payload);
-          }
-        } catch(err) {}
-      }
-    });
-  }
+function updateOffline() {
+  offlineNote.hidden = navigator.onLine;
+  offlineNote.textContent = copy('Đang ngoại tuyến. Các dịch vụ tài khoản cần kết nối mạng.', 'You are offline. Account services need a network connection.');
 }
 
-// Global bootstrap
-document.addEventListener('DOMContentLoaded', () => {
-  window.ApexApp = new ApexCoreApplication();
-  window.toggleProfileDrawer = () => window.ApexApp?.toggleProfileDrawer();
-  window.openSettingsModal = () => window.ApexApp?.openSettingsModal();
-  window.closeSettingsModal = () => window.ApexApp?.closeSettingsModal();
-  window.saveSettings = () => window.ApexApp?.saveSettings();
-  window.setCandlePalette = (m) => window.ApexApp?.setCandlePalette(m);
-  window.logoutUser = () => window.ApexApp?.logoutUser();
+function updateActive(route) {
+  activeRoute = route;
+  for (const link of header.querySelectorAll('[data-route]')) {
+    if (link.dataset.route === (route === 'atlas' ? 'markets' : route)) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  moveNavLight();
+}
+
+function shell() {
+  updateOffline();
+  const navLinks = routes().map(([id, label]) => `<a href="#/${id}" data-route="${id}">${label}</a>`).join('');
+  const productLinks = products().map(([id, label, description]) => `<a href="#/${id}" data-route="${id}"><b>${label}</b><small>${description}</small></a>`).join('');
+  const sign = Auth.isLoggedIn()
+    ? `<a class="button outline" href="#/profile">${copy('Hồ sơ', 'Profile')}</a>`
+    : `<a class="button signin-link" href="login.html">${copy('Đăng nhập', 'Sign in')}</a><a class="button primary signup-link" href="register.html">${copy('Đăng ký', 'Register')} ${icon('arrow',15)}</a>`;
+  header.innerHTML = `
+    <div class="wrap header-row">
+      ${brand()}
+      <nav class="site-nav" aria-label="${copy('Điều hướng chính', 'Primary navigation')}">
+        <span class="nav-light" aria-hidden="true"></span>${navLinks}<a href="${tradeLink()}">Terminal ${icon('external', 13)}</a>
+        <div class="menu-anchor"><button class="button" type="button" id="product-trigger" aria-expanded="false" aria-controls="product-menu">${copy('Sản phẩm', 'Products')} ${icon('chevron', 14)}</button>
+          <div class="popover" id="product-menu" hidden>${productLinks}</div></div>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="icon-button search-button" data-market-search aria-label="${copy('Tìm tài sản', 'Search assets')}">${icon('search')}</button>
+        <button type="button" class="icon-button settings-button" data-open-settings aria-label="${copy('Cài đặt', 'Settings')}">${icon('settings')}</button>
+        ${sign}
+        <button type="button" class="icon-button mobile-nav-button" id="open-drawer" aria-label="${copy('Mở menu', 'Open menu')}">${icon('menu')}</button>
+      </div>
+    </div>
+    <dialog class="drawer" id="mobile-drawer" aria-labelledby="drawer-title">
+      <header><h2 id="drawer-title">ApexCore</h2><button class="icon-button" type="button" data-close aria-label="${copy('Đóng', 'Close')}">${icon('close')}</button></header>
+      <nav>${navLinks}<a href="${tradeLink()}">Trading Terminal</a>${productLinks}
+        ${Auth.isLoggedIn() ? `<a href="#/profile">${copy('Hồ sơ', 'Profile')}</a>` :
+          `<a href="login.html">${copy('Đăng nhập', 'Sign in')}</a><a href="register.html">${copy('Đăng ký', 'Register')}</a>`}
+      </nav>
+      <button class="button outline" type="button" data-open-settings>${icon('settings')} ${copy('Cài đặt', 'Settings')}</button>
+    </dialog>
+    <dialog id="preferences" aria-labelledby="preferences-title">
+      <header><h2 id="preferences-title">${copy('Cài đặt', 'Settings')}</h2><button class="icon-button" type="button" data-close aria-label="${copy('Đóng', 'Close')}">${icon('close')}</button></header>
+      <div class="fields">
+        <label>${copy('Giao diện', 'Appearance')}<select class="field" data-setting="theme"><option value="dark">Noir Quantum</option><option value="light">${copy('Sáng', 'Light')}</option></select></label>
+        <label>${copy('Ngôn ngữ', 'Language')}<select class="field" data-setting="language"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label>
+        <label>${copy('Hiệu ứng', 'Motion')}<select class="field" data-setting="motion"><option value="system">${copy('Theo hệ thống', 'System default')}</option><option value="off">${copy('Tắt hiệu ứng', 'Turn off motion')}</option></select></label>
+        <button class="button outline" type="button" id="sound-toggle" aria-pressed="${String(soundEnabled())}">${icon('audio')} <span>${soundEnabled() ? copy('Tắt âm thanh', 'Mute audio') : copy('Bật âm thanh', 'Enable audio')}</span></button>
+        <label>${copy('Âm lượng', 'Volume')}<input type="range" min="0" max="1" step=".01" value="${volume()}" id="sound-volume"></label>
+      </div>
+    </dialog>`;
+  footer.innerHTML = `<div class="wrap footer-row">${brand()}<span>${copy('Nền tảng khám phá và giao dịch mô phỏng.', 'A platform for market exploration and simulated trading.')}</span>
+    <nav aria-label="${copy('Liên kết cuối trang', 'Footer links')}"><a href="#/markets">${copy('Thị trường', 'Markets')}</a><a href="#/square">${copy('Hướng dẫn', 'Guide')}</a>
+      <button class="button" type="button" data-open-settings>${copy('Cài đặt', 'Settings')}</button></nav></div>`;
+  updateActive(activeRoute);
+
+  const nav = header.querySelector('.site-nav');
+  const light = nav.querySelector('.nav-light');
+  moveNavLight = (element = nav.querySelector(':scope > [aria-current="page"]')) => {
+    if (!element && nav.querySelector('.popover [aria-current="page"]')) element = nav.querySelector('#product-trigger');
+    const base = nav.getBoundingClientRect();
+    const target = element?.getBoundingClientRect();
+    light.style.opacity = target?.width ? '1' : '0';
+    if (target?.width) light.style.transform = `translateX(${target.left-base.left}px) scaleX(${target.width})`;
+  };
+  nav.addEventListener('pointerover',event=>{
+    const element=event.target.closest('.site-nav > a, #product-trigger');
+    if(event.pointerType==='mouse'&&element) moveNavLight(element);
+  });
+  nav.addEventListener('pointerleave',()=>moveNavLight());
+  nav.addEventListener('focusin',event=>{
+    const element=event.target.closest('.site-nav > a, #product-trigger');
+    if(element) moveNavLight(element);
+  });
+  nav.addEventListener('focusout',event=>{
+    if(!nav.contains(event.relatedTarget)) moveNavLight();
+  });
+  moveNavLight();
+
+  const drawer = header.querySelector('#mobile-drawer');
+  const prefs = header.querySelector('#preferences');
+  const trigger = header.querySelector('#product-trigger');
+  const menu = header.querySelector('#product-menu');
+  const anchor = trigger.parentElement;
+  let restoreFocus;
+  const showMenu = open => {
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+  };
+  closeOutsideMenu = target => {
+    if (!anchor.contains(target)) showMenu(false);
+  };
+  trigger.onclick = () => {
+    const next = menu.hidden;
+    showMenu(next);
+    if (next) playSound('menu');
+  };
+  anchor.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      showMenu(false);
+      trigger.focus();
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      showMenu(true);
+      const links=[...menu.querySelectorAll('a')];
+      const index=links.indexOf(document.activeElement);
+      const next=index<0 ? (event.key==='ArrowDown'?0:links.length-1) :
+        (index+(event.key==='ArrowDown'?1:links.length-1))%links.length;
+      links[next]?.focus();
+    }
+  });
+  anchor.addEventListener('focusout', event => {
+    if (!anchor.contains(event.relatedTarget)) showMenu(false);
+  });
+  header.onclick = event => {
+    if (!anchor.contains(event.target) || event.target.closest('.popover a')) showMenu(false);
+  };
+  header.querySelector('#open-drawer').onclick = () => drawer.showModal();
+  drawer.querySelectorAll('a').forEach(link => link.onclick = () => drawer.close());
+  header.querySelectorAll('dialog').forEach(dialog => {
+    dialog.querySelector('[data-close]').onclick = () => dialog.close();
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+  prefs.addEventListener('close', () => restoreFocus?.focus());
+  document.querySelectorAll('[data-open-settings]').forEach(button => button.onclick = () => {
+    restoreFocus = drawer.open ? header.querySelector('#open-drawer') : button;
+    if (drawer.open) drawer.close();
+    prefs.showModal();
+    playSound('menu');
+  });
+  for (const select of prefs.querySelectorAll('[data-setting]')) {
+    const key = select.dataset.setting;
+    select.value = ({ theme: document.documentElement.dataset.theme, language: document.documentElement.lang,
+      motion: document.documentElement.dataset.motion })[key];
+    select.onchange = () => {
+      localStorage.setItem(`apex_${key}`, select.value);
+      applyPreferences();
+      if (key === 'language') {
+        prefs.close();
+        shell();
+        router.refresh();
+        const desktopSettings = header.querySelector('.settings-button');
+        const invoker = desktopSettings.getClientRects().length ? desktopSettings : footer.querySelector('[data-open-settings]');
+        invoker.focus();
+        invoker.click();
+        header.querySelector('[data-setting="language"]').focus();
+      } else if (key === 'motion') {
+        router.refresh();
+      }
+    };
+  }
+  header.querySelector('#sound-toggle').onclick = async event => {
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true;
+    await toggleSound();
+    button.disabled = false;
+    const enabled = soundEnabled();
+    button.setAttribute('aria-pressed', String(enabled));
+    button.querySelector('span').textContent = enabled ? copy('Tắt âm thanh', 'Mute audio') : copy('Bật âm thanh', 'Enable audio');
+  };
+  header.querySelector('#sound-volume').oninput = event => setVolume(Number(event.target.value));
+  header.querySelector('[data-market-search]').onclick = () => {
+    if (activeRoute === 'markets') view.querySelector('input').focus();
+    else {
+      window.addEventListener('hashchange', () => view.querySelector('input')?.focus(), { once: true });
+      location.hash = '#/markets';
+    }
+  };
+}
+
+shell();
+router = initRouter(view, updateActive);
+Auth.onUserChange(shell);
+Auth.checkSession();
+window.addEventListener('online', updateOffline);
+window.addEventListener('offline', updateOffline);
+window.addEventListener('resize',()=>moveNavLight(),{passive:true});
+document.addEventListener('pointerdown', event => closeOutsideMenu(event.target));
+let lastHover = 0;
+document.addEventListener('pointerover', event => {
+  const control = event.target.closest('a.button, .icon-button, .platform-card');
+  if (event.pointerType !== 'mouse' || !control || control.contains(event.relatedTarget) || performance.now() - lastHover < 160) return;
+  playSound('hover');
+  lastHover = performance.now();
 });
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  view.focus();
+});
+let buttonFrame=0;
+header.addEventListener('pointermove',event=>{
+  const button=event.target.closest('.signin-link,.signup-link');
+  if(!button||event.pointerType!=='mouse') return;
+  cancelAnimationFrame(buttonFrame);
+  buttonFrame=requestAnimationFrame(()=>{
+    const bounds=button.getBoundingClientRect();
+    button.style.setProperty('--button-x',`${event.clientX-bounds.left}px`);
+    button.style.setProperty('--button-y',`${event.clientY-bounds.top}px`);
+  });
+},{passive:true});
+

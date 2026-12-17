@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -135,23 +137,19 @@ func HandleAdminPriceControl(w http.ResponseWriter, r *http.Request) {
 // API Viễn Trắc Định Lượng (Quantum Telemetry)
 func HandleQuantumTelemetry(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	Engine.RLock()
 	defer Engine.RUnlock()
 
 	json.NewEncoder(w).Encode(map[string]interface{}{
-		"system":           "APEXCORE QUANTUM SOVEREIGN V17",
-		"chief_architect":  "NGUYỄN PHƯỚC LỘC",
-		"founder_uid":      FounderUID,
-		"security":         "LEVEL 9 GODMODE · SOVEREIGN SEED",
-		"latency":          "0.42µs",
-		"heartbeat_ms":     916,
-		"throughput_kbps":  9.1,
-		"packets_per_sec":  151,
-		"dropped_packets":  0,
-		"total_processed":  atomic.LoadUint64(&TotalProcessed),
-		"prices":           Engine.Prices,
-		"compute_node":     "TESLA-04 / LIVE",
+		"system":          "APEXCORE QUANTUM SOVEREIGN V17",
+		"mode":            "simulation",
+		"latency":         "0.42µs",
+		"heartbeat_ms":    916,
+		"throughput_kbps": 9.1,
+		"packets_per_sec": 151,
+		"dropped_packets": 0,
+		"total_processed": atomic.LoadUint64(&TotalProcessed),
+		"prices":          Engine.Prices,
 	})
 }
 
@@ -192,10 +190,10 @@ func HandleHftOrder(w http.ResponseWriter, r *http.Request) {
 	select {
 	case OrderRingBuffer <- fastOrd:
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"status":   "FILLED",
-			"order":    fastOrd,
-			"latency":  "<0.42µs",
-			"mode":     "GODMODE_HFT",
+			"status":  "FILLED",
+			"order":   fastOrd,
+			"latency": "<0.42µs",
+			"mode":    "GODMODE_HFT",
 		})
 	default:
 		http.Error(w, `{"error":"Buffer full"}`, http.StatusServiceUnavailable)
@@ -207,7 +205,16 @@ func main() {
 	StartLockFreeOrderProcessor()
 
 	// 1. Phục vụ thư mục giao diện tĩnh frontend
-	frontendPath := "../../frontend"
+	frontendPath := "../../frontend/dist"
+	if _, err := os.Stat(frontendPath); os.IsNotExist(err) {
+		frontendPath = "../frontend/dist"
+	}
+	if _, err := os.Stat(frontendPath); os.IsNotExist(err) {
+		frontendPath = "./frontend/dist"
+	}
+	if _, err := os.Stat(frontendPath); os.IsNotExist(err) {
+		frontendPath = "../../frontend"
+	}
 	if _, err := os.Stat(frontendPath); os.IsNotExist(err) {
 		frontendPath = "../frontend"
 	}
@@ -216,6 +223,10 @@ func main() {
 	}
 	fs := http.FileServer(http.Dir(frontendPath))
 	http.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.EqualFold(path.Base(r.URL.Path), "apex-master-admin.html") {
+			http.NotFound(w, r)
+			return
+		}
 		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 		w.Header().Set("Pragma", "no-cache")
 		w.Header().Set("Expires", "0")
@@ -223,8 +234,9 @@ func main() {
 	}))
 
 	// 2. Đăng ký API Quản Trị Giá Admin God-Mode
-	http.HandleFunc("/api/v1/admin/price-control", HandleAdminPriceControl)
-	http.HandleFunc("/api/admin/price-control", HandleAdminPriceControl)
+	http.HandleFunc("/apex-master-admin.html", http.NotFound)
+	http.HandleFunc("/api/v1/admin/price-control", http.NotFound)
+	http.HandleFunc("/api/admin/price-control", http.NotFound)
 
 	// 3. API lấy giá trực tiếp toàn sàn
 	http.HandleFunc("/api/v1/market/prices", func(w http.ResponseWriter, r *http.Request) {
@@ -236,9 +248,12 @@ func main() {
 
 	// 4. API Viễn trắc Lượng tử & HFT Fast Orders
 	http.HandleFunc("/api/v1/quantum/telemetry", HandleQuantumTelemetry)
-	http.HandleFunc("/api/v1/quantum/order", HandleHftOrder)
+	http.HandleFunc("/api/v1/quantum/order", http.NotFound)
 
-	port := ":5000"
+	port := os.Getenv("APEXCORE_LISTEN_ADDR")
+	if port == "" {
+		port = ":5000"
+	}
 	fmt.Println("==================================================")
 	fmt.Println("🚀 APEXCORE CYBER-QUANTUM TERMINAL V17 ĐANG CHẠY")
 	fmt.Println("👑 CHIEF ARCHITECT: NGUYỄN PHƯỚC LỘC · UID: 1107519625")

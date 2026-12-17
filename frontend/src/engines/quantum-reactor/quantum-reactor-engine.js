@@ -22,8 +22,8 @@ export class QuantumReactorEngine {
     this.cyanCoreLight = null;
     this.orangeBaseLight = null;
 
-    this.rafId = null;
-    this.resizeHandler = null;
+    this.stopAnimation = null;
+    this.resizeObserver = null;
   }
 
   async init() {
@@ -34,15 +34,17 @@ export class QuantumReactorEngine {
     }
     this.container = this.canvas.parentElement;
 
-    if (typeof THREE === 'undefined') {
-      await this.loadThreeScript();
-    }
-    if (typeof THREE === 'undefined') {
-      console.error('[QuantumReactorEngine] Three.js runtime unavailable.');
+    try {
+      const runtime = await import('../../../assets/js/three.min.js');
+      if (!this.canvas.isConnected) return;
+      window.THREE = runtime.default ?? window.THREE;
+      this.buildScene();
+    } catch (error) {
+      if (!this.canvas.isConnected) return;
+      this.showFallback();
+      console.warn('[QuantumReactorEngine] WebGL unavailable:', error.message);
       return;
     }
-
-    this.buildScene();
     this.buildLighting();
     this.buildChamber();
     this.buildBars();
@@ -50,24 +52,14 @@ export class QuantumReactorEngine {
     this.buildPedestal();
     this.startLoop();
 
-    console.log('[ApexCore] ⚡ Quantum Reactor Core V17 đã khởi chạy thành công 60 FPS.');
   }
 
-  loadThreeScript() {
-    return new Promise((resolve) => {
-      if (typeof THREE !== 'undefined') return resolve();
-      const script = document.createElement('script');
-      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-      script.onload = () => resolve();
-      script.onerror = () => {
-        const fallback = document.createElement('script');
-        fallback.src = 'scripts/vendor/three.min.js';
-        fallback.onload = () => resolve();
-        fallback.onerror = () => resolve();
-        document.head.appendChild(fallback);
-      };
-      document.head.appendChild(script);
-    });
+  showFallback() {
+    this.canvas.hidden = true;
+    const message = document.createElement('p');
+    message.className = 'reactor-fallback';
+    message.textContent = 'Thiết bị hiện không hỗ trợ hiển thị mô hình 3D.';
+    this.canvas.after(message);
   }
 
   buildScene() {
@@ -76,28 +68,27 @@ export class QuantumReactorEngine {
     const h = this.container.clientHeight || 620;
 
     this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
-    this.camera.position.set(0, 1.2, 5.2);
-    this.camera.lookAt(0, 0.2, 0);
 
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas,
-      antialias: true,
-      alpha: true
-    });
-    this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    this.resizeHandler = () => {
-      if (!this.container || !this.camera || !this.renderer) return;
-      const nw = this.container.clientWidth;
-      const nh = this.container.clientHeight;
+    const attributes = { antialias: true, alpha: true };
+    const context = this.canvas.getContext('webgl2', attributes) ??
+      this.canvas.getContext('webgl', attributes);
+    if (!context) throw new Error('WebGL is unavailable');
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, context, ...attributes });
+    const resize = () => {
+      const nw = this.canvas.clientWidth;
+      const nh = this.canvas.clientHeight;
       if (nw && nh) {
         this.camera.aspect = nw / nh;
+        this.camera.position.set(0, 1.2, Math.max(8.6, 5.7 / this.camera.aspect));
+        this.camera.lookAt(0, -0.25, 0);
         this.camera.updateProjectionMatrix();
-        this.renderer.setSize(nw, nh);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        this.renderer.setSize(nw, nh, false);
       }
     };
-    window.addEventListener('resize', this.resizeHandler);
+    resize();
+    this.resizeObserver = new ResizeObserver(resize);
+    this.resizeObserver.observe(this.canvas);
   }
 
   buildLighting() {
@@ -352,15 +343,19 @@ export class QuantumReactorEngine {
       if (this.orangeBaseLight) this.orangeBaseLight.intensity = 3.5 + Math.cos(time * 0.004) * 1.0;
 
       this.renderer.render(this.scene, this.camera);
-      this.rafId = requestAnimationFrame(animateCore);
     };
 
-    this.rafId = requestAnimationFrame(animateCore);
+    this.stopAnimation = window.startVisibleAnimation([this.canvas], animateCore);
   }
 
   destroy() {
-    if (this.rafId) cancelAnimationFrame(this.rafId);
-    if (this.resizeHandler) window.removeEventListener('resize', this.resizeHandler);
+    this.stopAnimation?.();
+    this.resizeObserver?.disconnect();
+    this.scene?.traverse(object => {
+      object.geometry?.dispose();
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) material?.dispose();
+    });
     if (this.renderer) {
       this.renderer.dispose();
       this.renderer = null;

@@ -20,7 +20,6 @@
     constructor() {
       this.canvas = null;
       this.ctx = null;
-      this.animId = null;
       this.tAnim = 0;
       this.isRunning = false;
 
@@ -84,10 +83,10 @@
     handleResize() {
       if (!this.canvas || !this.canvas.parentElement) return;
 
-      const rect = this.canvas.parentElement.getBoundingClientRect();
-      const w = Math.max(180, Math.floor(rect.width || this.canvas.parentElement.clientWidth || 240));
-      const h = Math.max(90, Math.floor(rect.height || this.canvas.parentElement.clientHeight || 110));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = this.canvas.clientWidth;
+      const h = this.canvas.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (!w || !h) return;
 
       if (this.layout.w === w && this.layout.h === h && this.layout.dpr === dpr) {
         return;
@@ -104,16 +103,13 @@
     start() {
       if (this.isRunning) return;
       this.isRunning = true;
-      const loop = () => {
-        this.render();
-        this.animId = requestAnimationFrame(loop);
-      };
-      this.animId = requestAnimationFrame(loop);
+      this.stopAnimation = window.startVisibleAnimation([this.canvas], () => this.render());
     }
 
     stop() {
       this.isRunning = false;
-      if (this.animId) cancelAnimationFrame(this.animId);
+      this.stopAnimation?.();
+      this.stopAnimation = null;
     }
 
     render() {

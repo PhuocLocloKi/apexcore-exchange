@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>APEXCORE QUANTUM TERMINAL — V17 SOVEREIGN</title>
-  <meta name="description" content="Trạm định lượng tự hành lượng tử ATS MATRIX // std0 POLYMARKET BOT - Thiết kế độc bản tôn vinh vị thế Founder & Chief Architect Nguyễn Phước Lộc (UID: 1107519625)">
+  <title>Quantum Trading Terminal · ApexCore</title>
+  <meta name="description" content="Buồng lái ApexCore với Expiry Torus, Trade Helix và bảng dữ liệu giao dịch mô phỏng.">
   <!-- 1. Đổi Favicon trên thanh tiêu đề Tab trình duyệt -->
-  <link rel="icon" type="image/png" href="assets/images/apexcore_gold_coin.png">
-  <link rel="apple-touch-icon" href="assets/images/apexcore_gold_coin.png">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/apexcore.svg">
 
   <!-- GOOGLE FONTS: INTER & JETBRAINS MONO -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -144,9 +143,11 @@
   </style>
 
   <!-- SINGLE SOURCE OF TRUTH TOKENS & STYLES -->
-  <link rel="stylesheet" href="styles/theme-tokens.css?v=23.0">
-  <link rel="stylesheet" href="styles/quantum-grid.css?v=23.0">
+  <link rel="stylesheet" href="styles/theme-tokens.css?v=24.0">
+  <link rel="stylesheet" href="styles/quantum-grid.css?v=24.0">
   <link rel="stylesheet" href="styles/crystal-effects.css?v=23.0">
+  <link rel="stylesheet" href="styles/apex-controls.css">
+  <link rel="stylesheet" href="styles/noir-terminal.css">
 </head>
 <body class="godmode-active">
 
@@ -157,14 +158,15 @@
     <!-- [CỤM 1: BRAND & NÚT HOME SIÊU NHẠY - 3D GOLD COIN LOGO CHƯƠNG XIII] -->
     <div class="hud-cluster-brand">
       <!-- LOGO ĐỒNG TIỀN VÀNG 3D APEXCORE CHUẨN XÁC -->
-      <img src="assets/images/apexcore_gold_coin.png" alt="ApexCore 3D Coin" class="apex-gold-coin" onclick="location.href='index.html'" title="ApexCore Sovereign 3D Gold Coin">
+      <a href="index.html#/home" aria-label="Trang chủ ApexCore"><img src="assets/brand/apexcore.svg" alt="" class="apex-gold-coin"></a>
       <div class="hud-brand-title" onclick="location.href='index.html'" style="cursor: pointer;">
-        <span class="system-name">⬖ APEXCORE QUANTUM V17</span>
+        <span class="system-name apex-brand-wordmark">APEXCORE <span>QUANTUM</span></span>
         <span class="telemetry-tag">
-          <span class="pulsar-dot" title="Máy chủ Go Concurrency Engine đang sống"></span>
+          <span class="pulsar-dot" aria-hidden="true"></span>
           <span>TELEMETRY <strong id="txt-telemetry-ping">0.42µs</strong></span>
         </span>
       </div>
+      <span class="apex-demo-badge">Mô phỏng</span>
       <!-- Nút HOME siêu nhạy (chuyển về index.html 100% không lỗi) -->
       <a href="index.html#/home" class="nav-home-capsule" id="apexHomeButton" onclick="window.location.assign('index.html#/home'); return false;" title="Quay về Trang Chủ ApexCore">
         <svg class="home-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -299,37 +301,34 @@
     <!-- [CỤM 3: SOVEREIGN AVATAR & CONTROLS - ẢNH 3] -->
     <div class="hud-cluster-controls">
       <!-- KHỐI PROFILE SOVEREIGN TÔN VINH FOUNDER NGUYỄN PHƯỚC LỘC -->
-      <a href="apex-master-admin.html" target="_blank" class="sovereign-profile-card" title="Hồ Sơ Tối Cao & Cổng Quản Trị Founder Nguyễn Phước Lộc (UID: 1107519625)">
+      <a href="index.html#/profile" class="sovereign-profile-card" title="Hồ sơ ApexCore">
         <!-- AVATAR NGƯỜI LỬA LƯỢNG TỬ (ẢNH 3) -->
         <div class="sovereign-avatar-frame">
-          <img src="assets/images/founder-avatar.png" 
-               onerror="if(!this.dataset.step){this.dataset.step='1';this.src='file:///C:/Users/PC/.gemini/antigravity-ide/brain/34539367-f555-4175-b7c3-546693d0728e/.user_uploaded/media_1791648884312.png';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='assets/bull_mascot.jpg';}" 
+          <img src="assets/brand/apexcore.svg"
                class="sovereign-avatar-img" 
-               alt="Founder Nguyễn Phước Lộc"
-               title="Founder & Chief Architect: Nguyễn Phước Lộc (UID: 1107519625)">
+               alt="">
           <div class="sovereign-fire-halo"></div>
         </div>
         <!-- THÔNG TIN ĐỊNH DANH SOVEREIGN -->
         <div class="sovereign-info-stack">
           <div class="sovereign-name-row">
-            <span class="sovereign-crown">👑</span>
-            <span class="sovereign-name">ARCHITECT: NGUYỄN PHƯỚC LỘC</span>
+            <span class="sovereign-name">NOIR QUANTUM</span>
           </div>
           <div class="sovereign-meta-row">
-            <span class="sovereign-uid">UID: 1107519625</span>
-            <span class="sovereign-godmode">GODMODE ON</span>
+            <span class="sovereign-uid">WORKSPACE</span>
+            <span class="sovereign-godmode">DEMO</span>
           </div>
         </div>
       </a>
 
       <!-- CÔNG TẮC ÂM THANH VỚI SÓNG EQUALIZER MINI ılıl -->
-      <button type="button" class="hud-audio-eq-btn" id="btn-toggle-sound" onclick="toggleSoundFx()" title="Bật/Tắt âm thanh phản hồi lượng tử">
+      <button type="button" class="hud-audio-eq-btn" id="btn-toggle-sound" onclick="toggleSoundFx()" title="Bật/Tắt âm thanh phản hồi lượng tử" aria-pressed="false">
         <span class="eq-bars">
           <span class="eq-bar b1"></span>
           <span class="eq-bar b2"></span>
           <span class="eq-bar b3"></span>
         </span>
-        <span id="sound-txt">AUDIO</span>
+        <span id="sound-txt">AUDIO OFF</span>
       </button>
 
       <!-- ĐỒNG HỒ UTC NGUYÊN TỬ CHÍNH XÁC MILI-GIÂY -->
@@ -356,7 +355,7 @@
             <span class="wallet-title-main">WALLET · 0xDF79···3DCD</span>
             <span class="wallet-active-badge">● ACTIVE</span>
           </div>
-          <span class="live-glass-pill"><span class="live-radar-dot"></span>[LIVE]</span>
+          <span class="live-glass-pill"><span class="live-radar-dot"></span>DEMO</span>
         </div>
 
         <!-- ALL-TIME PNL -->
@@ -402,7 +401,7 @@
               <span class="sh-title">CAPITAL & ORDERFLOW PIPELINE</span>
               <span class="sh-sub">(WHERE LIQUIDITY FLOWS)</span>
             </div>
-            <span class="sankey-live-tag"><span class="live-radar-dot"></span>● 60 FPS</span>
+            <span class="sankey-live-tag"><span class="live-radar-dot"></span>MODEL FLOW</span>
           </div>
 
           <div class="sankey-canvas-box">
@@ -436,6 +435,7 @@
         <div class="candle-chart-box">
           <canvas id="micro-chart-canvas"></canvas>
         </div>
+        <p class="terminal-pair-notice" id="terminal-pair-notice" role="status" hidden></p>
 
         <!-- NỬA DƯỚI: FILL SURVIVAL KAPLAN-MEIER PRO WIDGET (OFFICIAL V17) -->
         <div class="fill-survival-container" id="fillSurvivalModule">
@@ -651,7 +651,7 @@
           <div class="helix-footer-row">
             <span class="hf-pnl">+$336</span>
             <span class="hf-stats">W: 349 · L: 451 · 49% WIN</span>
-            <span class="hf-node">NODE: QUANT · 60 FPS</span>
+            <span class="hf-node">NODE: QUANT</span>
           </div>
         </div>
       </section>
@@ -676,7 +676,7 @@
           </div>
           <div class="torus-cache-load-badge">
             <span class="cache-highload-pulse"></span>
-            <span>LIVE KV - RESOLVED 18,140 · HIGHLOAD</span>
+            <span>MODEL KV · RESOLVED 18,140 · HIGHLOAD</span>
           </div>
         </div>
 
@@ -875,15 +875,17 @@
         </div>
 
         <!-- Cầu vồng phân cực ánh sáng (Chromatic Aura Glow) -->
-        <div class="chromatic-aura"></div>
+        <div class="torus-model-stage">
+          <div class="chromatic-aura"></div>
 
-        <!-- 3D Canvas chính vẽ Quả Cầu Torus Heatmap & Vòng Nhẫn Vàng Kim ở tâm -->
-        <canvas id="crystal-canvas" class="crystal-center-canvas"></canvas>
+          <!-- 3D Canvas chính vẽ Quả Cầu Torus Heatmap & Vòng Nhẫn Vàng Kim ở tâm -->
+          <canvas id="crystal-canvas" class="crystal-center-canvas" aria-label="Mô hình Expiry Torus 3D"></canvas>
 
-        <!-- Banner thông báo khi ở chế độ ECO MODE -->
-        <div class="eco-fallback-banner">
-          <span>⚡</span>
-          <span>CHẾ ĐỘ TIẾT KIỆM ĐIỆN ECO MODE ĐANG BẬT — 3D TẠM DỪNG, CPU &lt; 2%</span>
+          <!-- Banner thông báo khi ở chế độ ECO MODE -->
+          <div class="eco-fallback-banner">
+            <span>⚡</span>
+            <span>ECO MODE · Mô hình Torus tạm dừng</span>
+          </div>
         </div>
 
         <!-- 4️⃣ VI CẤU TRÚC DẢI SÓNG ĐÁY: NET DIRECTIONAL VS OPPOSITE-SIDE HEDGE -->
@@ -1110,33 +1112,32 @@
       </div>
 
       <!-- DÒNG ĐIỀU KHIỂN ĐẶT LỆNH HFT & ECO/GOD MODE -->
-      <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="cockpit-command-row">
         <div class="cockpit-hotkeys-hud">
-          <span>⚡ <strong>HFT HOTKEYS:</strong></span>
-          <span><span class="hotkey-badge">B</span> Mua 100%</span>
-          <span><span class="hotkey-badge">S</span> Bán 100%</span>
-          <span><span class="hotkey-badge">Space</span> Hủy Tất Cả</span>
-          <span><span class="hotkey-badge">Esc</span> Panic Thoát Vị Thế</span>
+          <button type="button" class="hud-pill-btn" id="demo-hotkeys" aria-pressed="false">Bật phím tắt mô phỏng</button>
+          <span><kbd class="hotkey-badge">B</kbd> Mua thử</span>
+          <span><kbd class="hotkey-badge">S</kbd> Bán thử</span>
         </div>
 
         <div class="cockpit-actions-group">
-          <input type="text" id="cockpit-amount-input" value="1.500" style="width:75px; background:var(--bg-input); border:1px solid var(--border-grid); color:#FFF; font-family:var(--font-code); font-size:12px; padding:6px; border-radius:4px; text-align:right;">
+          <input type="text" id="cockpit-amount-input" value="1.500" inputmode="decimal" aria-label="Số lượng" class="cockpit-amount">
           <button type="button" class="btn-cockpit-buy" onclick="window.TapeEngine && window.TapeEngine.executeHftAction('BUY')">
             MUA (B)
           </button>
           <button type="button" class="btn-cockpit-sell" onclick="window.TapeEngine && window.TapeEngine.executeHftAction('SELL')">
             BÁN (S)
           </button>
-          <button type="button" class="hud-pill-btn" onclick="window.TapeEngine && window.TapeEngine.executeHftAction('CANCEL_ALL')" title="Hủy bỏ mọi lệnh chờ trong 0.001s">
-            HỦY HẾT (SPACE)
+          <button type="button" class="hud-pill-btn" disabled title="Mô phỏng hiện chỉ ghi giao dịch mẫu vào Tape">
+            HỦY HẾT
           </button>
         </div>
 
         <div class="cockpit-modes-group">
-          <button type="button" class="hud-pill-btn" id="btn-mode-eco" onclick="switchTerminalMode('ECO')" title="Tiết kiệm điện, tắt 3D, CPU < 2%">
+          <span class="apex-demo-badge">Lệnh mô phỏng</span>
+          <button type="button" class="hud-pill-btn" id="btn-mode-eco" onclick="switchTerminalMode('ECO')" title="Tạm dừng mô hình Torus" aria-pressed="false">
             ⚡ ECO MODE
           </button>
-          <button type="button" class="hud-pill-btn active-god" id="btn-mode-god" onclick="switchTerminalMode('GOD')" title="Kích hoạt toàn bộ Tinh thể Kim Cương 3D và 1,500 hạt lượng tử">
+          <button type="button" class="hud-pill-btn active-god" id="btn-mode-god" onclick="switchTerminalMode('GOD')" title="Bật mô hình Torus" aria-pressed="true">
             🌌 GOD MODE
           </button>
         </div>
@@ -1163,7 +1164,7 @@
         </button>
       </div>
 
-      <div id="bottom-tab-content-pane">
+      <div id="bottom-tab-content-pane" tabindex="0" role="region" aria-label="Bảng quản lý giao dịch">
         <!-- Render động bởi tape-engine.js -->
       </div>
     </section>
@@ -1177,10 +1178,10 @@
   <footer class="footer-telemetry-ticker">
     <div class="ticker-track">
       <div class="ticker-content">
-        USDC AT 88¢ 51.2% OF ALL SPEND · AVG TRADE $27.69 · MED TRADE $11.49 · TRADES/HR 193.4 · 15M HEDGE 67.2% OF THE LARGER SIDE · ATS MATRIX std0 POLYMARKET BOT ACTIVE · FOUNDER NGUYỄN PHƯỚC LỘC UID: 1107519625 GODMODE LEVEL 9 · CHAINLINK 77,299 RESOLUTION CHARGE · HIGHLOAD LIVE KV 18,140 ·
+        DỮ LIỆU MÔ PHỎNG · EXPIRY TORUS · TRADE HELIX · EXECUTION TAPE · CAPITAL SANKEY · CHART ANALYTICS · APEXCORE NOIR QUANTUM · 
       </div>
       <div class="ticker-content" aria-hidden="true">
-        USDC AT 88¢ 51.2% OF ALL SPEND · AVG TRADE $27.69 · MED TRADE $11.49 · TRADES/HR 193.4 · 15M HEDGE 67.2% OF THE LARGER SIDE · ATS MATRIX std0 POLYMARKET BOT ACTIVE · FOUNDER NGUYỄN PHƯỚC LỘC UID: 1107519625 GODMODE LEVEL 9 · CHAINLINK 77,299 RESOLUTION CHARGE · HIGHLOAD LIVE KV 18,140 ·
+        DỮ LIỆU MÔ PHỎNG · EXPIRY TORUS · TRADE HELIX · EXECUTION TAPE · CAPITAL SANKEY · CHART ANALYTICS · APEXCORE NOIR QUANTUM · 
       </div>
     </div>
   </footer>
@@ -1189,87 +1190,82 @@
        MODULAR JAVASCRIPT ARCHITECTURE (GIẢI PHÁP 1: LOCAL THREE.JS)
        Đọc trực tiếp từ ổ cứng trong 0.001 giây, không qua CDN mạng
        ======================================================== -->
-  <script src="scripts/vendor/three.min.js"></script>
+  <script type="module" src="scripts/core/visible-animation.js"></script>
 
   <!-- Central Core Event Bus -->
-  <script src="scripts/core/event-bus.js?v=23.0"></script>
+  <script type="module" src="scripts/core/event-bus.js?v=23.0"></script>
 
   <!-- 3D Central Heart & Torus Heatmap Engine -->
-  <script src="scripts/engines/crystal-engine.js?v=23.0"></script>
+  <script type="module" src="scripts/engines/crystal-engine.js?v=23.0"></script>
 
   <!-- Sankey Particle Capital Flow Pipeline Engine (V12) -->
-  <script src="scripts/engines/sankey-engine.js?v=23.0"></script>
+  <script type="module" src="scripts/engines/sankey-engine.js?v=23.0"></script>
 
   <!-- Trade Helix DNA Wave Engine (Official V13) -->
-  <script src="scripts/engines/helix-engine.js?v=23.0"></script>
+  <script type="module" src="scripts/engines/helix-engine.js?v=23.0"></script>
 
   <!-- Capital Sankey Smart-Money Flow Engine (Master V14 Final) -->
-  <script src="scripts/engines/capital-sankey-engine.js?v=23.0"></script>
+  <script type="module" src="scripts/engines/capital-sankey-engine.js?v=23.0"></script>
 
   <!-- Real OHLC Candle Engine (V17 Anti-Squish) -->
-  <script src="scripts/engines/chart-canvas.js?v=23.0"></script>
+  <script type="module" src="scripts/engines/chart-canvas.js?v=23.0"></script>
 
   <!-- Fill Survival Kaplan-Meier Engine (Official V17) -->
-  <script src="scripts/engines/fill-survival-engine.js?v=23.0"></script>
+  <script type="module" src="scripts/engines/fill-survival-engine.js?v=23.0"></script>
 
   <!-- Execution Tape, Hotkeys & Pro Controls -->
-  <script src="scripts/engines/tape-engine.js?v=23.0"></script>
+  <script type="module" src="scripts/engines/tape-engine.js?v=23.0"></script>
 
-  <script src="scripts/quantum-torus.js?v=23.0"></script>
-  <script src="scripts/quantum-tape.js?v=23.0"></script>
+  <script type="module" src="scripts/quantum-torus.js?v=23.0"></script>
+  <script type="module" src="scripts/quantum-tape.js?v=23.0"></script>
 
   <!-- ========================================================
        MASTER INITIALIZER & CLOCK TELEMETRY
        ======================================================== -->
-  <script>
+  <script type="module">
     // 0. Khóa cuộn trang về đỉnh, không tự nhảy xuống đáy khi tải trang
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
 
-    // 1. Đồng hồ UTC quốc tế chính xác mili-giây
+    // 1. Cập nhật đồng hồ UTC mỗi giây khi trang đang hiển thị.
+    const clockEl = document.getElementById('txt-utc-clock');
     function updateUtcClock() {
-      const now = new Date();
-      const pad = (n, z = 2) => String(n).padStart(z, '0');
-      const h = pad(now.getUTCHours());
-      const m = pad(now.getUTCMinutes());
-      const s = pad(now.getUTCSeconds());
-      const ms = pad(now.getUTCMilliseconds(), 3);
-      const clockEl = document.getElementById('txt-utc-clock');
-      if (clockEl) {
-        clockEl.textContent = `${h}:${m}:${s}.${ms} UTC`;
-      }
-      requestAnimationFrame(updateUtcClock);
+      clockEl.textContent = `${new Date().toISOString().slice(11, 19)} UTC`;
     }
-    requestAnimationFrame(updateUtcClock);
+    let clockTimer;
+    function syncUtcClock() {
+      clearInterval(clockTimer);
+      if (document.hidden) return;
+      updateUtcClock();
+      clockTimer = setInterval(updateUtcClock, 1000);
+    }
+    document.addEventListener('visibilitychange', syncUtcClock);
+    syncUtcClock();
 
     // 2. Chuyển đổi chế độ kép GOD MODE / ECO MODE
-    function switchTerminalMode(mode) {
+    window.switchTerminalMode = (mode) => {
       const btnEco = document.getElementById('btn-mode-eco');
       const btnGod = document.getElementById('btn-mode-god');
 
-      if (mode === 'ECO') {
-        if (btnEco) btnEco.classList.add('active-god');
-        if (btnGod) btnGod.classList.remove('active-god');
-        if (window.CrystalEngine) window.CrystalEngine.setMode('ECO');
-        if (window.TapeEngine) window.TapeEngine.showToast('⚡ ĐÃ KÍCH HOẠT ECO MODE: TẠM DỪNG 3D, TIẾT KIỆM PIN & CPU < 2%', 'GOLD');
-      } else {
-        if (btnGod) btnGod.classList.add('active-god');
-        if (btnEco) btnEco.classList.remove('active-god');
-        if (window.CrystalEngine) window.CrystalEngine.setMode('GOD');
-        if (window.TapeEngine) window.TapeEngine.showToast('🌌 ĐÃ KÍCH HOẠT GOD MODE: TINH THỂ KIM CƯƠNG 3D & 1,500 HẠT LƯỢNG TỬ ĐẦY ĐỦ', 'GOLD');
-      }
+      const eco = mode === 'ECO';
+      btnEco.classList.toggle('active-god', eco);
+      btnGod.classList.toggle('active-god', !eco);
+      btnEco.setAttribute('aria-pressed', String(eco));
+      btnGod.setAttribute('aria-pressed', String(!eco));
+      window.TapeEngine?.showToast(eco ? 'ECO MODE · Torus tạm dừng' : 'GOD MODE · Torus đang chạy', 'GOLD');
 
       if (window.ApexEventBus) {
         window.ApexEventBus.emit(window.ApexEvents.MODE_CHANGED, mode);
       }
-    }
+    };
 
     // 3. Bật/Tắt âm thanh xúc giác với sóng Equalizer mini ılıl
-    function toggleSoundFx() {
+    window.toggleSoundFx = () => {
       if (!window.TapeEngine) return;
       window.TapeEngine.soundEnabled = !window.TapeEngine.soundEnabled;
+      document.getElementById('btn-toggle-sound').setAttribute('aria-pressed', String(window.TapeEngine.soundEnabled));
       const txt = document.getElementById('sound-txt');
       const eqBars = document.querySelectorAll('.eq-bar');
       if (window.TapeEngine.soundEnabled) {
@@ -1282,12 +1278,12 @@
         eqBars.forEach(b => b.style.animationPlayState = 'paused');
         window.TapeEngine.showToast('🔇 ĐÃ TẮT ÂM THANH', 'GOLD');
       }
-    }
+    };
 
     // 4. Khởi chạy luồng ngầm Web Worker đa luồng
     if (window.Worker) {
       try {
-        const quantWorker = new Worker('scripts/workers/quant-worker.js');
+        const quantWorker = new Worker(new URL('./scripts/workers/quant-worker.js', import.meta.url));
         quantWorker.postMessage({ action: 'INIT_TELEMETRY' });
 
         quantWorker.onmessage = function (e) {
@@ -1325,11 +1321,11 @@
       if (window.ChartCanvasEngine && ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT'].includes(symbol)) {
         window.ChartCanvasEngine.switchAsset(symbol);
         if (window.TapeEngine) {
-          window.TapeEngine.showToast(`🚀 ĐÃ KẾT NỐI THANH KHOẢN: ${symbol} — ${price}`, 'CYAN');
+          window.TapeEngine.showToast(`Biểu đồ mô phỏng · ${symbol}`, 'CYAN');
         }
       } else {
         if (window.TapeEngine) {
-          window.TapeEngine.showToast(`⚡ CẶP THANH KHOẢN TOÀN CẦU: ${symbol} — GIÁ ${price}`, 'GOLD');
+          window.TapeEngine.showToast(`Tham chiếu mô phỏng · ${symbol} — ${price}`, 'GOLD');
         }
       }
     };
@@ -1344,14 +1340,6 @@
       });
     }
 
-    // 7. Fallback Avatar Người Lửa Lượng Tử
-    const avatarImg = document.querySelector('.sovereign-avatar-img');
-    if (avatarImg) {
-      avatarImg.addEventListener('error', function () {
-        this.onerror = null;
-        this.src = 'assets/bull_mascot.jpg';
-      });
-    }
   </script>
 </body>
 </html>

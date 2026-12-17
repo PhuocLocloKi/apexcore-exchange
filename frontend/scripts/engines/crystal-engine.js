@@ -44,9 +44,7 @@
       this.waveCtx = null;
 
       // Trạng thái vận hành
-      this.isRunning = true;
       this.isEcoMode = false;
-      this.animFrameId = null;
       this.clockTime = 0;
       this.wavePhase = 0;
       this.volatilitySpeed = 1.0;
@@ -157,6 +155,10 @@
       }
 
       window.addEventListener('resize', () => this.handleResize());
+      this.resizeObserver = new ResizeObserver(() => this.handleResize());
+      for (const canvas of [this.mainCanvas, this.waveCanvas, this.funnelCanvas]) {
+        if (canvas) this.resizeObserver.observe(canvas.parentElement);
+      }
       this.startLoop();
       console.log('[CrystalEngine V8] Trái Tim 3D Torus & Interactive Orbit Controls đã khởi động hoàn mỹ.');
     }
@@ -227,7 +229,7 @@
 
       // Mouse wheel zoom
       canvas.addEventListener('wheel', (e) => {
-        if (!TORUS_CONFIG.enableWheelZoom) return;
+        if (!TORUS_CONFIG.enableWheelZoom || e.ctrlKey || e.metaKey) return;
         e.preventDefault();
         const zoomDelta = e.deltaY < 0 ? 0.08 : -0.08;
         this.targetZoom = Math.min(Math.max(this.targetZoom + zoomDelta, 0.55), 2.2);
@@ -249,6 +251,7 @@
       window.addEventListener('touchend', () => {
         if (isDown) onEnd();
       });
+      canvas.addEventListener('touchcancel', onEnd);
     }
 
     handleResize() {
@@ -287,9 +290,7 @@
      * VÒNG LẶP DỰNG HÌNH 60 - 120 FPS
      */
     startLoop() {
-      const render = () => {
-        if (!this.isRunning) return;
-        this.animFrameId = requestAnimationFrame(render);
+      const render = (_now, visible) => {
 
         this.clockTime += 0.016 * this.volatilitySpeed;
         if (this.volatilitySpeed > 1.0) {
@@ -314,16 +315,18 @@
 
         // 1. Dựng Trái Tim 3D Torus & Vòng Nhẫn Vàng Kim
         if (!this.isEcoMode) {
-          this.renderQuantumTorusHeart();
-          this.renderGreeksFunnelField();
-          this.renderMiniLogo();
+          if (visible.has(this.mainCanvas)) this.renderQuantumTorusHeart();
+          if (visible.has(this.funnelCanvas)) this.renderGreeksFunnelField();
+          if (visible.has(this.miniLogoCanvas)) this.renderMiniLogo();
         }
 
         // 2. Dựng Dải Sóng Dòng Tiền Ròng (Net Exposure Wave)
-        this.renderNetExposureWave();
+        if (visible.has(this.waveCanvas)) this.renderNetExposureWave();
       };
 
-      this.animFrameId = requestAnimationFrame(render);
+      window.startVisibleAnimation(
+        [this.mainCanvas, this.funnelCanvas, this.miniLogoCanvas, this.waveCanvas], render
+      );
     }
 
     /**
@@ -349,6 +352,8 @@
       ctx.clearRect(0, 0, w, h);
       const cx = w / 2;
       const cy = h / 2 - 12; // Căn giữa tối ưu buồng lái
+      const compact = w < 440;
+      const viewportScale = Math.min(1, w / (compact ? 535 : 460), h / 360);
 
       const t = this.clockTime;
       const breath = 1.0 + 0.035 * Math.sin(t * 1.8);
@@ -385,7 +390,7 @@
         const z3 = z2;
 
         const fov = 480;
-        const scale = (fov / (fov + z3 + 120)) * this.userZoom;
+        const scale = (fov / (fov + z3 + 120)) * this.userZoom * viewportScale;
         return {
           px: cx + x3 * scale,
           py: cy + y3 * scale,
@@ -550,7 +555,7 @@
       // TÂM NGẮM ⌖ & CHỮ PHÁT SÁNG "RESOLUTION AXIS" NGAY DƯỚI CHÂN VÒNG NHẪN
       // Cố định ở đáy nhẫn (6 giờ), cách ly tuyệt đối khỏi nhãn ETH 2,481
       const ringBottomProj = project(0, -ringRad * 1.55, 0);
-      const axisY = Math.max(cy + 65, ringBottomProj.py + 18);
+      const axisY = Math.min(h - (compact ? 46 : 16), Math.max(cy + 65, ringBottomProj.py + 18));
 
       ctx.save();
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
@@ -637,17 +642,38 @@
       ctx.fillStyle = '#FFD700';
       ctx.shadowColor = '#FFD700';
       ctx.shadowBlur = 6;
-      ctx.fillText('2:30', p230.px + 4, p230.py);
-      ctx.fillText('3:45', p345.px + 4, p345.py);
+      const drawTimeMarker = (text, point, alternateX) => {
+        const x = Math.max(8, Math.min(w - 34, point.px + 4));
+        const y = Math.max(12, Math.min(h - 8, point.py));
+        const nearAxis = Math.abs(x - cx) < 82 && Math.abs(y - axisY) < 14;
+        ctx.fillText(text, nearAxis ? alternateX : x, y);
+      };
+      drawTimeMarker('2:30', p230, cx - 96);
+      drawTimeMarker('3:45', p345, cx + 74);
       ctx.restore();
 
       // 7. 4 MŨI TÊN VECTOR CHỈ TỌA ĐỘ KHÔNG GIAN 3D (VECTOR CALLOUTS)
       // Tách biệt 100%: ETH 2,481 ở góc 7 giờ, tuyệt đối không đè lên RESOLUTION AXIS!
       const drawCallout = (targetX, targetY, labelText, color, offsetX, offsetY, subText = null) => {
-        const endX = targetX + offsetX;
-        const endY = targetY + offsetY;
-
         ctx.save();
+        const padX = 6;
+        const padY = 3;
+        ctx.font = '8px "JetBrains Mono", monospace';
+        const subWidth = subText ? ctx.measureText(subText).width : 0;
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+        const boxW = Math.max(ctx.measureText(labelText).width, subWidth) + padX * 2;
+        const boxH = subText ? 24 : 16;
+        const fromLeft = offsetX < 0;
+        const minInset = 8;
+        const boxX = compact
+          ? (fromLeft ? minInset : w - boxW - minInset)
+          : Math.max(minInset, Math.min(w - boxW - minInset, targetX + offsetX - (fromLeft ? boxW : 0)));
+        const boxY = compact
+          ? (offsetY < 0 ? minInset : h - boxH - minInset)
+          : Math.max(minInset, Math.min(h - boxH - minInset, targetY + offsetY - boxH / 2));
+        const endX = fromLeft ? boxX + boxW : boxX;
+        const endY = boxY + boxH / 2;
+
         ctx.fillStyle = color;
         ctx.shadowColor = color;
         ctx.shadowBlur = 8;
@@ -672,15 +698,6 @@
         ctx.lineTo(targetX - 5 * Math.cos(angle + 0.4), targetY - 5 * Math.sin(angle + 0.4));
         ctx.closePath();
         ctx.fill();
-
-        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-        const textWidth = ctx.measureText(labelText).width;
-        const padX = 6;
-        const padY = 3;
-        const boxW = textWidth + padX * 2;
-        const boxH = subText ? 24 : 16;
-        const boxX = offsetX > 0 ? endX : endX - boxW;
-        const boxY = endY - boxH / 2;
 
         ctx.fillStyle = 'rgba(7, 12, 22, 0.90)';
         ctx.strokeStyle = color;

@@ -1,0 +1,197 @@
+:root {
+  --apex-accent: #e7be68;
+  --apex-accent-ink: #f0cc7e;
+  --apex-control: #141e2e;
+  --apex-control-hover: #1c2a3e;
+  --apex-control-border: #37475d;
+  --apex-control-text: #d8e1ed;
+  --apex-ui-font: Inter, system-ui, "Segoe UI", sans-serif;
+}
+
+[data-theme="light"] {
+  --apex-accent-ink: #784809;
+  --apex-control: #f1f4f8;
+  --apex-control-hover: #e6ebf2;
+  --apex-control-border: #a1aec0;
+  --apex-control-text: #1b2b42;
+}
+
+.apex-brand-wordmark {
+  font-family: var(--apex-ui-font);
+  letter-spacing: .06em;
+}
+
+.apex-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  width: fit-content;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--apex-accent-ink) 44%, transparent);
+  border-radius: 6px;
+  color: var(--apex-accent-ink);
+  background: color-mix(in srgb, var(--apex-accent) 9%, transparent);
+  font: 700 .75rem/1.4 var(--apex-ui-font);
+}
+
+.apex-header .nav-caret { display: none; }
+
+.header-search-button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--apex-control-text);
+  cursor: pointer;
+}
+
+.header-search-button:hover { color: var(--apex-accent-ink); }
+.profile-menu-toggle { cursor: pointer; }
+
+.nav-menu-toggle {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  min-height: 30px;
+  margin-inline-start: -6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--apex-control-text);
+  cursor: pointer;
+}
+
+.nav-menu-toggle:hover, .nav-menu-toggle[aria-expanded="true"] {
+  background: var(--apex-control-hover);
+  border-color: var(--apex-control-border);
+  color: var(--apex-accent-ink);
+}
+
+.nav-links .mega-dropdown-menu {
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(60vh, 540px);
+  margin-top: 0;
+  overflow-y: auto;
+  border-color: var(--apex-control-border);
+}
+
+.nav-links #nav-trade-menu { width: min(540px, calc(100vw - 24px)); }
+.nav-dropdown-item.menu-open > .mega-dropdown-menu { display: block; }
+.nav-dropdown-item.menu-dismissed:not(.menu-open) > .mega-dropdown-menu { display: none; }
+
+:is(.quantum-terminal-container, .markets-container) :is(.hud-pill-btn, .mfilter-btn, .order-type-tab-btn, .leverage-tab-btn, .capital-pct-btn,
+    .bottom-nav-tab, .trading-function-tab-btn, .timeframe-tab-btn, .asset-tab-pill, .candle-tf-btn) {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--apex-control-border);
+  border-radius: 6px;
+  background: var(--apex-control);
+  color: var(--apex-control-text);
+  font: 600 .75rem/1.25 var(--apex-ui-font);
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+:is(.quantum-terminal-container, .markets-container) :is(.hud-pill-btn, .mfilter-btn, .order-type-tab-btn, .leverage-tab-btn, .capital-pct-btn,
+    .bottom-nav-tab, .trading-function-tab-btn, .timeframe-tab-btn, .asset-tab-pill, .candle-tf-btn):hover {
+  background: var(--apex-control-hover);
+  color: var(--apex-accent-ink);
+}
+
+:is(.quantum-terminal-container, .markets-container) :is(.hud-pill-btn, .mfilter-btn, .order-type-tab-btn, .leverage-tab-btn, .capital-pct-btn,
+    .bottom-nav-tab, .trading-function-tab-btn, .timeframe-tab-btn, .asset-tab-pill, .candle-tf-btn):is(.active, .active-god) {
+  background: color-mix(in srgb, var(--apex-accent) 13%, var(--apex-control));
+  border-color: var(--apex-accent-ink);
+  color: var(--apex-accent-ink);
+  box-shadow: none;
+}
+
+:is(.quantum-terminal-container, .quantum-top-hud, .markets-container, .apex-header, .apex-kinetic-hero)
+  :is(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--apex-accent-ink);
+  outline-offset: 2px;
+}
+
+:is(.quantum-terminal-container, .markets-container) :is(button, input, select):disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  :is(.quantum-terminal-container, .markets-container) :is(.hud-pill-btn, .mfilter-btn, .order-type-tab-btn, .leverage-tab-btn, .capital-pct-btn,
+      .bottom-nav-tab, .trading-function-tab-btn, .timeframe-tab-btn, .asset-tab-pill, .candle-tf-btn,
+      .btn-cockpit-buy, .btn-cockpit-sell, .btn-trade-sm) {
+    min-height: 44px;
+  }
+}
+
+.market-source { margin: 0 0 12px; }
+
+.market-highlights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.market-filters, .market-mini-quote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.market-mini-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-height: 30px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+  font-size: .8125rem;
+}
+
+.market-mini-row:hover { background: var(--apex-control-hover); }
+.market-mini-quote { justify-content: flex-end; margin-left: auto; }
+
+.market-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 240px);
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--apex-control-border);
+  border-radius: 6px;
+  background: var(--apex-control);
+  color: var(--apex-control-text);
+}
+
+.market-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: .875rem/1.3 var(--apex-ui-font);
+}
+
+.market-search:focus-within { border-color: var(--apex-accent-ink); }
+#markets-table-body-container { overflow-x: auto; }
+.markets-container .pro-data-table { min-width: 820px; }
+.markets-container .pro-data-table :is(th, td).text-right { text-align: right; }
+.markets-container .num-tabular { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.markets-container .btn-trade-sm { background-color: var(--apex-accent); min-height: 32px; }
+.markets-container .btn-trade-sm:hover { background-color: #f4d58d; }
+.market-empty { padding: 24px; text-align: center; color: var(--text-sub); }
+
+@media (max-width: 960px) {
+  .market-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 450px) {
+  .market-highlights { grid-template-columns: minmax(0, 1fr); }
+}

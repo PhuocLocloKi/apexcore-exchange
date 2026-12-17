@@ -1,142 +1,64 @@
-/* ========================================================
-   APEXCORE PRO — AUTH & SESSION (js/auth.js)
-   MASTER v3.0 — Quản Lý Đăng Nhập Email & Google Chuẩn
-   Founder: NGUYỄN PHƯỚC LỘC (nguyenphuocloc010306@gmail.com)
-   ======================================================== */
-
 import { API } from './api.js';
-import { Config } from './config.js';
 
-class AuthManager {
-  constructor() {
-    this.user = null;
-    this.token = localStorage.getItem('apex_token') || '';
-    this.listeners = [];
-  }
-
-  onUserChange(fn) {
-    this.listeners.push(fn);
-  }
-
-  notify() {
-    this.listeners.forEach(fn => fn(this.user));
-  }
-
-  isLoggedIn() {
-    return !!this.user;
-  }
-
-  isFounder() {
-    return this.user?.email === Config.FOUNDER_EMAIL || this.user?.role === 'ADMIN';
-  }
+class AuthManager extends EventTarget {
+  user = null;
 
   async checkSession() {
-    const storedUser = localStorage.getItem('apex_user');
-    if (storedUser) {
-      try {
-        this.user = JSON.parse(storedUser);
-        this.notify();
-        return;
-      } catch (e) {
-        this.logout();
-      }
+    const token = localStorage.getItem('apex_token');
+    if (!token) return;
+    // Discard sessions from previous browser-only demo flows.
+    if (/^(founder_|simulated_|token_|apple_token_|google_)/.test(token)) {
+      this.logout();
+      return;
     }
-    // Mặc định nạp phiên Founder Nguyễn Phước Lộc (UID 1107519625)
-    const founderUser = {
-      id: '1107519625',
-      uid: '1107519625',
-      email: 'nguyenphuocloc010306@gmail.com',
-      name: 'NguyenPhuocLoc',
-      full_name: 'NguyenPhuocLoc',
-      role: 'FOUNDER VIP',
-      wallet_id: 'W-APEX-LOC-01',
-      balance_usdt: 0.1579766
-    };
-    this.setSession(founderUser, 'founder_token_1107519625');
+    try {
+      const response = await API.getMe();
+      if (localStorage.getItem('apex_token') !== token) return;
+      const user = response?.user || response;
+      if (typeof user?.email !== 'string') return;
+      this.user = user;
+      this.dispatchEvent(new Event('change'));
+    } catch (error) {
+      if (error.status === 401 && localStorage.getItem('apex_token') === token) this.logout();
+    }
   }
 
   async loginWithEmail(email, password) {
-    if (!email || !password) throw new Error('Vui lòng nhập đầy đủ email và mật khẩu');
-    try {
-      const data = await API.login(email, password);
-      this.setSession(data.user, data.token);
-      return data.user;
-    } catch (err) {
-      // Fallback offline simulation if server is disconnected
-      if (email === Config.FOUNDER_EMAIL) {
-        const founderUser = {
-          id: 'usr_founder_01',
-          email: Config.FOUNDER_EMAIL,
-          full_name: Config.FOUNDER_NAME,
-          role: 'ADMIN',
-          wallet_id: 'W-APEX-LOC-01',
-          balance_usdt: 12458.32
-        };
-        this.setSession(founderUser, 'simulated_token_founder');
-        return founderUser;
-      }
-      throw err;
-    }
+    const response = await API.login(email, password);
+    return this.accept(response);
   }
 
   async registerWithEmail(fullName, email, password) {
-    if (!email || !password) throw new Error('Vui lòng nhập đầy đủ thông tin');
-    if (password.length < 6) throw new Error('Mật khẩu tối thiểu 6 ký tự');
-    try {
-      const data = await API.register(fullName, email, password);
-      this.setSession(data.user, data.token);
-      return data.user;
-    } catch (err) {
-      // Fallback simulation
-      const newUser = {
-        id: 'usr_' + Date.now(),
-        email,
-        full_name: fullName || email.split('@')[0],
-        role: 'USER',
-        wallet_id: 'W-APEX-USER-' + Math.floor(Math.random() * 1000),
-        balance_usdt: 1000.00
-      };
-      this.setSession(newUser, 'simulated_token_user');
-      return newUser;
-    }
+    const response = await API.register(fullName, email, password);
+    return this.accept(response);
   }
 
-  async loginWithGoogle(email, fullName = '') {
-    const isFounder = email === Config.FOUNDER_EMAIL;
-    const googleId = 'g_' + Math.floor(Math.random() * 10000000);
-    try {
-      const data = await API.googleAuth(googleId, email, fullName || (isFounder ? Config.FOUNDER_NAME : email.split('@')[0]));
-      this.setSession(data.user, data.token);
-      return data.user;
-    } catch (err) {
-      const user = {
-        id: isFounder ? 'usr_founder_01' : 'usr_' + Date.now(),
-        email,
-        full_name: fullName || (isFounder ? Config.FOUNDER_NAME : email.split('@')[0]),
-        role: isFounder ? 'ADMIN' : 'USER',
-        wallet_id: isFounder ? 'W-APEX-LOC-01' : 'W-APEX-USER-88',
-        balance_usdt: isFounder ? 12458.32 : 1000.00
-      };
-      this.setSession(user, 'simulated_token_google');
-      return user;
+  accept(response) {
+    if (typeof response?.token !== 'string' || !response.token || typeof response.user?.email !== 'string') {
+      throw new Error('INVALID_SESSION');
     }
-  }
-
-  setSession(user, token) {
-    this.user = user;
-    this.token = token;
-    localStorage.setItem('apex_token', token);
-    localStorage.setItem('apex_user', JSON.stringify(user));
-    this.notify();
+    localStorage.removeItem('apex_user');
+    localStorage.setItem('apex_token', response.token);
+    this.user = response.user;
+    this.dispatchEvent(new Event('change'));
+    return this.user;
   }
 
   logout() {
     this.user = null;
-    this.token = '';
     localStorage.removeItem('apex_token');
     localStorage.removeItem('apex_user');
-    this.notify();
+    this.dispatchEvent(new Event('change'));
   }
+
+  onUserChange(callback) {
+    const listener = () => callback(this.user);
+    this.addEventListener('change', listener);
+    return () => this.removeEventListener('change', listener);
+  }
+
+  isLoggedIn() { return this.user !== null; }
 }
 
 export const Auth = new AuthManager();
+
